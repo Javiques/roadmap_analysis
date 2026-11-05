@@ -679,10 +679,6 @@
       grid-template-columns: minmax(0, 980px);
     }
 
-    .charts.single-custom-chart {
-      grid-template-columns: minmax(0, 980px);
-    }
-
     .quarter-charts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1324,6 +1320,43 @@
       min-width: 0;
       height: clamp(300px, 38vw, 360px);
     }
+
+    .chart-fullscreen-button {
+      position: absolute;
+      z-index: 3;
+      top: 8px;
+      right: 8px;
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      font-size: 19px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .chart-fullscreen-button:hover { background: #f1f5f9; }
+
+    .chart-frame.is-fullscreen {
+      position: fixed;
+      inset: 12px;
+      z-index: 2000;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      padding: 44px 16px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 20px 80px rgba(15, 23, 42, 0.35);
+    }
+
+    body.chart-fullscreen-active { overflow: hidden; }
 
     .chart-frame canvas {
       display: block;
@@ -2082,7 +2115,7 @@
               <div class="form-field"><label for="builderStartDate">Начало периода</label><input id="builderStartDate" type="date"></div>
               <div class="form-field"><label for="builderEndDate">Окончание периода</label><input id="builderEndDate" type="date"></div>
               <div class="form-field" id="builderInitialPlanField"><label for="builderInitialPlan">Общий план на период</label><input id="builderInitialPlan" type="number" min="0" step="any" placeholder="Например, 1200"></div>
-              <div class="form-field full form-help" id="builderPlanHelp">План автоматически распределится по всем неделям, месяцам или кварталам выбранного диапазона. Факт можно заполнять позже.</div>
+              <div class="form-field full form-help" id="builderPlanHelp">Укажите общий план: при создании он распределится по периодам. При изменении карты существующее распределение сохранится, пока вы не измените сумму или диапазон. Факт можно заполнять позже.</div>
             </div></div>
             <div class="form-field full"><label for="builderDescription">Описание / цель</label><textarea id="builderDescription" placeholder="Цель и ожидаемый результат"></textarea></div>
             <div class="form-field full" id="builderDataFields"><div class="builder-fields-heading"><strong>Поля данных</strong><button id="addBuilderField" class="button" type="button">Добавить поле</button></div><div id="builderFields" class="builder-fields"></div><div class="form-help">Роли нужны только для общего расчёта прогресса: назначьте не более одного поля «План», одного «Факт» или одного «Прогресс, %». Остальные числовые поля оставьте «Без роли» — они всё равно появятся на отдельных графиках. Если пока есть только план, назначьте одно основное поле «План»; факт можно добавить позже.</div></div>
@@ -2317,6 +2350,7 @@
       bugDirectoryHandle: null,
       roadmapFileHandle: null
     };
+    let fullscreenChartFrame = null;
 
     const BASE_QUARTERS = ["Q1", "Q2", "Q3", "Q4"];
     const CUSTOM_MAPS_STORAGE_KEY = "roadmap-dashboard-custom-maps-v1";
@@ -2485,6 +2519,7 @@
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
+        closeFullscreenChart();
         closeTaskPicker();
         closeSettingsDrawerWindow();
         closeHelpModalWindow();
@@ -3387,8 +3422,9 @@
       builderForm.reset();
       builderForm.dataset.taskId = editTask?.id || "";
       setBuilderFormError("");
-      const builderYear = editTask?.customSchema?.year || new Date().getFullYear();
-      document.getElementById("builderStartDate").value = editTask?.customSchema?.startDate || `${builderYear}-01-01`;
+      const today = new Date();
+      const builderYear = editTask?.customSchema?.year || today.getFullYear();
+      document.getElementById("builderStartDate").value = editTask?.customSchema?.startDate || (editTask ? `${builderYear}-01-01` : toISODate(today));
       document.getElementById("builderEndDate").value = editTask?.customSchema?.endDate || `${editTask?.customSchema?.endYear || builderYear}-12-31`;
       document.getElementById("builderMapType").value = "quantitative";
       document.getElementById("builderMapType").disabled = Boolean(editTask);
@@ -3407,9 +3443,13 @@
       document.getElementById("builderStartDate").required = !initialStageMode;
       document.getElementById("builderEndDate").required = !initialStageMode;
       document.getElementById("builderDataFields").hidden = false;
-      document.getElementById("builderInitialPlan").value = editTask?.customSchema?.initialPlan ?? "";
-      document.getElementById("builderInitialPlanField").hidden = Boolean(editTask);
-      document.getElementById("builderPlanHelp").hidden = Boolean(editTask);
+      const editPlanField = editTask?.customSchema?.fields?.find(field => field.role === "plan");
+      const editPlanTotal = editPlanField
+        ? editTask.rows.reduce((sum, row) => sum + (row.values?.[editPlanField.id] === "" || row.values?.[editPlanField.id] == null ? 0 : cleanNumber(row.values[editPlanField.id])), 0)
+        : "";
+      document.getElementById("builderInitialPlan").value = editTask?.customSchema?.initialPlan ?? (editPlanField ? editPlanTotal : "");
+      document.getElementById("builderInitialPlanField").hidden = false;
+      document.getElementById("builderPlanHelp").hidden = false;
       document.getElementById("builderName").value = editTask?.name || "";
       document.getElementById("builderOwner").value = editTask?.owner || "";
       document.getElementById("builderDescription").value = editTask?.description || "";
@@ -3640,17 +3680,18 @@
         if (granularity === "quarter") {
           BASE_QUARTERS.forEach((quarter, index) => {
             const from = new Date(currentYear, index * 3, 1), to = new Date(currentYear, index * 3 + 3, 0);
-            if (to >= rangeStart && from <= rangeEnd) rows.push({ quarter: `${quarter} ${currentYear}`, week: index + 1, period: `${quarter} ${currentYear}`, values: {} });
+            if (to >= rangeStart && from <= rangeEnd) rows.push({ quarter: `${quarter} ${currentYear}`, week: index + 1, period: `${quarter} ${currentYear}`, periodStart: toISODate(from), periodEnd: toISODate(to), values: {} });
           });
         } else if (granularity === "month") {
           months.forEach((month, index) => {
             const from = new Date(currentYear, index, 1), to = new Date(currentYear, index + 1, 0);
-            if (to >= rangeStart && from <= rangeEnd) rows.push({ quarter: `Q${Math.floor(index / 3) + 1} ${currentYear}`, week: index + 1, period: `${month} ${currentYear}`, values: {} });
+            if (to >= rangeStart && from <= rangeEnd) rows.push({ quarter: `Q${Math.floor(index / 3) + 1} ${currentYear}`, week: index + 1, period: `${month} ${currentYear}`, periodStart: toISODate(from), periodEnd: toISODate(to), values: {} });
           });
         } else {
           generateWeeks(currentYear).filter(item => item.end >= rangeStart && item.start <= rangeEnd).forEach(item => rows.push({
             quarter: `${item.quarter} ${currentYear}`, week: item.week,
             period: `Неделя ${item.week}`,
+            periodStart: toISODate(item.start), periodEnd: toISODate(item.end),
             tooltipLabel: `${item.start.toLocaleDateString("ru-RU")}–${item.end.toLocaleDateString("ru-RU")}`,
             values: {}
           }));
@@ -3703,7 +3744,8 @@
         setBuilderFormError("В выбранном диапазоне не найдено ни одного периода для выбранного шага.");
         return;
       }
-      const initialPlanValue = cleanNumber(document.getElementById("builderInitialPlan").value);
+      const initialPlanInput = document.getElementById("builderInitialPlan").value.trim();
+      const initialPlanValue = cleanNumber(initialPlanInput);
       if (initialPlanValue > 0 && !fields.some(field => field.role === "plan")) {
         setBuilderFormError("Чтобы автоматически распределить общий план, назначьте одному числовому полю роль «План».");
         return;
@@ -3721,7 +3763,8 @@
         if (existing) field.id = existing.id;
       });
       const retainedFieldIds = new Set(fields.map(field => field.id));
-      const newPeriodLabels = new Set(createCustomPeriods(year, granularity, endYear, startDate, endDate).map(row => row.period));
+      const periodKey = row => `${row.quarter || ""}|${row.period || ""}`;
+      const newPeriodLabels = new Set(createCustomPeriods(year, granularity, endYear, startDate, endDate).map(periodKey));
       const removesData = editTask && (
         editTask.customSchema.fields.some(field => !retainedFieldIds.has(field.id)) ||
         (granularity !== editTask.customSchema.granularity && editTask.rows.some(row => Object.values(row.values || {}).some(value => value !== "" && value !== null && value !== undefined))) ||
@@ -3729,9 +3772,9 @@
       );
       if (removesData && !confirm("Изменение структуры удалит часть введённых значений. Продолжить?")) return;
       const newPeriods = createCustomPeriods(year, granularity, endYear, startDate, endDate);
-      const priorRows = new Map((editTask?.rows || []).map(row => [row.period, row]));
-      const periodRows = newPeriods.map((row, index) => {
-        const old = priorRows.get(row.period) || (editTask?.customSchema?.granularity === granularity && editTask.customSchema.year === year ? editTask.rows[index] : null);
+      const priorRows = new Map((editTask?.rows || []).map(row => [periodKey(row), row]));
+      const periodRows = newPeriods.map(row => {
+        const old = priorRows.get(periodKey(row));
         if (!old) return row;
         fields.forEach(field => {
           if (retainedFieldIds.has(field.id) && Object.prototype.hasOwnProperty.call(old.values || {}, field.id)) row.values[field.id] = old.values[field.id];
@@ -3739,11 +3782,17 @@
         return row;
       });
       const planField = fields.find(field => field.role === "plan");
-      const initialPlan = initialPlanValue;
-      if (!editTask && planField && initialPlan > 0 && periodRows.length) {
+      const previousPlanField = editTask?.customSchema?.fields?.find(field => field.role === "plan");
+      const previousPlanTotal = editTask?.customSchema?.initialPlan ?? (previousPlanField
+        ? editTask.rows.reduce((sum, row) => sum + (row.values?.[previousPlanField.id] === "" || row.values?.[previousPlanField.id] == null ? 0 : cleanNumber(row.values[previousPlanField.id])), 0)
+        : null);
+      const granularityChanged = editTask && granularity !== editTask.customSchema.granularity;
+      const planFieldChanged = planField && planField.id !== previousPlanField?.id;
+      const shouldDistributePlan = Boolean(planField && initialPlanInput !== "" && periodRows.length && (!editTask || initialPlanValue !== cleanNumber(previousPlanTotal) || granularityChanged || planFieldChanged));
+      if (shouldDistributePlan) {
         const currencyLikeStep = granularity === "week" ? 1 : 0.01;
         const scale = currencyLikeStep === 1 ? 1 : 100;
-        const scaled = Math.round(initialPlan * scale);
+        const scaled = Math.round(initialPlanValue * scale);
         const share = Math.floor(scaled / periodRows.length);
         periodRows.forEach((row, index) => { row.values[planField.id] = (index < scaled % periodRows.length ? share + 1 : share) / scale; });
       }
@@ -3753,7 +3802,7 @@
         type: "custom", name,
         owner: document.getElementById("builderOwner").value.trim(),
         description: document.getElementById("builderDescription").value.trim(),
-        customSchema: { version: 1, granularity, year, endYear, startDate, endDate, initialPlan: !editTask && initialPlan > 0 ? initialPlan : editTask?.customSchema?.initialPlan || null, fields },
+        customSchema: { version: 1, granularity, year, endYear, startDate, endDate, initialPlan: initialPlanInput !== "" ? initialPlanValue : editTask?.customSchema?.initialPlan ?? null, fields },
         rows: periodRows,
         missing: [], created: true
       };
@@ -3817,12 +3866,47 @@
       return task.customSchema.fields.filter(field => ["number", "percent"].includes(field.type));
     }
 
+    function customRowPeriodBounds(task, row) {
+      const savedStart = parseISODate(row.periodStart);
+      const savedEnd = parseISODate(row.periodEnd);
+      if (savedStart && savedEnd) return { start: savedStart, end: savedEnd };
+      const year = Number(String(row.quarter || "").match(/\b20\d{2}\b/)?.[0] || task.customSchema.year);
+      if (!year) return null;
+      const granularity = task.customSchema.granularity;
+      if (granularity === "week") {
+        const weekNumber = Number(row.week || String(row.period || "").match(/\d+/)?.[0]);
+        const week = generateWeeks(year).find(item => item.week === weekNumber);
+        return week ? { start: week.start, end: week.end } : null;
+      }
+      if (granularity === "month") {
+        const monthNames = ["январ", "феврал", "март", "апрел", "ма[йя]", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"];
+        const label = String(row.period || "").toLowerCase();
+        const monthIndex = monthNames.findIndex(name => new RegExp(name, "i").test(label));
+        const index = monthIndex >= 0 ? monthIndex : Number(row.week) - 1;
+        if (index < 0 || index > 11) return null;
+        return { start: new Date(year, index, 1), end: new Date(year, index + 1, 0) };
+      }
+      if (granularity === "quarter") {
+        const quarterNumber = Number(String(row.period || row.quarter || "").match(/Q([1-4])/i)?.[1] || row.week);
+        if (quarterNumber < 1 || quarterNumber > 4) return null;
+        const start = new Date(year, (quarterNumber - 1) * 3, 1);
+        return { start, end: new Date(year, quarterNumber * 3, 0) };
+      }
+      return null;
+    }
+
     function summarizeCustomMap(task, rows) {
       const fields = task.customSchema.fields;
       const roleField = role => fields.find(field => field.role === role);
       const planField = roleField("plan");
       const actualField = roleField("actual");
       const progressField = roleField("progress");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const statusRows = rows.filter(row => {
+        const bounds = customRowPeriodBounds(task, row);
+        return !bounds || bounds.start <= today;
+      });
       const progress = progressField
         ? (rows.length ? rows.reduce((sum, row) => sum + cleanNumber(row.values?.[progressField.id]), 0) / rows.length : 0)
         : planField && actualField
@@ -3830,36 +3914,51 @@
           : 0;
       const plan = planField ? rows.reduce((sum, row) => sum + cleanNumber(row.values?.[planField.id]), 0) : null;
       const actual = actualField ? rows.reduce((sum, row) => sum + cleanNumber(row.values?.[actualField.id]), 0) : null;
+      const statusPlan = planField ? statusRows.reduce((sum, row) => sum + cleanNumber(row.values?.[planField.id]), 0) : null;
+      const statusActual = actualField ? statusRows.reduce((sum, row) => sum + cleanNumber(row.values?.[actualField.id]), 0) : null;
+      const statusProgress = progressField
+        ? (statusRows.length ? statusRows.reduce((sum, row) => sum + cleanNumber(row.values?.[progressField.id]), 0) / statusRows.length : 0)
+        : planField && actualField
+          ? (statusActual / (statusPlan || 1)) * 100
+          : 0;
       const valid = Boolean(progressField || (planField && actualField));
       const delta = actual !== null && plan !== null ? actual - plan : null;
-      const hasValues = field => Boolean(field && rows.some(row => {
+      const statusDelta = statusActual !== null && statusPlan !== null ? statusActual - statusPlan : null;
+      const hasValues = (field, dataRows) => Boolean(field && dataRows.some(row => {
         const value = row.values?.[field.id];
         return value !== "" && value !== null && value !== undefined;
       }));
-      const planOnly = Boolean(hasValues(planField) && !hasValues(actualField) && !hasValues(progressField));
+      const planOnly = Boolean(hasValues(planField, statusRows) && !hasValues(actualField, statusRows) && !hasValues(progressField, statusRows));
       let customStatus;
       if (!rows.length) {
         customStatus = { key: "no-data", label: "Нет данных", detail: "Добавьте значения в поля прогресса." };
+      } else if (!statusRows.length && hasValues(planField, rows)) {
+        customStatus = { key: "no-data", label: "Запланировано", detail: "Период ещё не начался." };
       } else if (planOnly) {
         customStatus = { key: "no-data", label: "Запланировано", detail: "План задан; фактические значения ещё не добавлены." };
       } else if (!valid) {
         customStatus = { key: "no-data", label: "Нет данных", detail: "Добавьте значения в поля прогресса." };
       } else if (progress >= 100) {
         customStatus = { key: "complete", label: "Выполнено", detail: `Прогресс: ${formatPercent(progress)}.` };
-      } else if (progress === 0) {
+      } else if (statusProgress === 0) {
         customStatus = { key: "no-data", label: "Нет данных", detail: "Прогресс пока не указан." };
-      } else if (delta !== null && delta > 0) {
-        customStatus = { key: "ahead", label: "Выше плана", detail: `${formatNumber(delta)} сверх плана.` };
-      } else if (delta !== null && delta < 0) {
-        customStatus = { key: "behind", label: "Ниже плана", detail: `${formatNumber(Math.abs(delta))} до плана.` };
+      } else if (statusDelta !== null && statusDelta > 0) {
+        customStatus = { key: "ahead", label: "Выше плана", detail: `${formatNumber(statusDelta)} сверх плана на текущую дату.` };
+      } else if (statusDelta !== null && statusDelta < 0) {
+        customStatus = { key: "behind", label: "Ниже плана", detail: `${formatNumber(Math.abs(statusDelta))} до плана на текущую дату.` };
+      } else if (statusProgress >= 100 || (statusDelta !== null && Math.abs(statusDelta) < 0.000001)) {
+        const periodResult = statusPlan !== null && statusActual !== null
+          ? `Достигнуто ${formatNumber(statusActual)} из ${formatNumber(statusPlan)} по плану на текущую дату.`
+          : `Целевой прогресс на текущую дату достигнут: ${formatPercent(statusProgress)}.`;
+        customStatus = { key: "on-track", label: "План периода выполнен", detail: `${periodResult} Общая карта считается выполненной только при закрытии всего плана.` };
       } else {
-        customStatus = { key: "on-track", label: "В работе", detail: `Прогресс: ${formatPercent(progress)}.` };
+        customStatus = { key: "on-track", label: "Идём по плану", detail: `Факт соответствует плану на текущую дату.` };
       }
       return {
         custom: true, customStatus, isComplete: progress >= 100 && valid,
         quarterProgress: progress, yearProgress: progress, customPlan: plan,
         customActual: actual, customDelta: delta, rowsCount: rows.length,
-        planStatus: { delta, plan, fact: actual }
+        planStatus: { delta: statusDelta, plan: statusPlan, fact: statusActual }
       };
     }
 
@@ -3892,6 +3991,10 @@
       const status = displayStatus(summary);
       const fields = task.customSchema.fields;
       const numericFields = customNumericFields(task);
+      const planActualFields = fields.filter(field => ["plan", "actual"].includes(field.role) && ["number", "percent"].includes(field.type));
+      const otherNumericFields = numericFields.filter(field => !["plan", "actual"].includes(field.role));
+      const chartCount = (planActualFields.length ? 1 : 0) + otherNumericFields.length;
+      const chartTitleSuffix = task.customSchema.granularity === "week" ? "по неделям" : task.customSchema.granularity === "month" ? "по месяцам" : "по кварталам";
       const tableRows = rows.map(row => {
         const index = task.rows.indexOf(row);
         return `<tr><td class="custom-period">${escapeHtml(row.period)}</td>${fields.map(field => `<td>${customInput(field, row, index)}</td>`).join("")}</tr>`;
@@ -3900,10 +4003,101 @@
       pageSubtitle.textContent = [task.description, activePeriodDescription()].filter(Boolean).join(" · ");
       content.innerHTML = `
         <div class="custom-map-actions"><button id="editCustomMapButton" class="button" type="button">Изменить структуру</button><button id="deleteCustomMapButton" class="button" type="button">Удалить карту</button></div>
-        <div class="grid cards">${metric("Статус", status.label, status.detail, `status-${status.key}`)}${metric("Прогресс", formatPercent(summary.quarterProgress))}${summary.customPlan !== null ? metric("План", formatNumber(summary.customPlan)) : ""}${summary.customActual !== null ? metric("Факт", formatNumber(summary.customActual)) : ""}</div>
-        ${numericFields.length ? `<div class="grid charts${numericFields.length === 1 ? " single-custom-chart" : ""}">${numericFields.map((field, index) => `<section class="panel"><h3>${escapeHtml(field.name)} · ${task.customSchema.granularity === "week" ? "по неделям" : task.customSchema.granularity === "month" ? "по месяцам" : "по кварталам"}</h3><div class="chart-frame"><canvas id="customChart${index}"></canvas></div></section>`).join("")}</div>` : `<section class="panel"><p>Добавьте числовые поля, чтобы строить графики по ним.</p></section>`}
-        <section class="panel"><h3>Данные карты</h3><div class="custom-data-table-wrap"><table class="custom-data-table"><thead><tr><th>Период</th>${fields.map(field => `<th>${escapeHtml(field.name)}${field.role !== "none" ? ` · ${escapeHtml(field.role === "plan" ? "план" : field.role === "actual" ? "факт" : "прогресс")}` : ""}</th>`).join("")}</tr></thead><tbody>${tableRows}</tbody></table></div></section>`;
-      numericFields.forEach((field, index) => {
+        <div class="grid cards">${metric("Статус", status.label, status.detail, `status-${status.key}`)}${metric("Прогресс", formatPercent(summary.quarterProgress))}${summary.customPlan !== null ? metric("Запланировано", formatNumber(summary.customPlan)) : ""}${summary.customActual !== null ? metric("Фактически достигнуто", formatNumber(summary.customActual)) : ""}</div>
+        ${chartCount ? `<div class="grid charts">${planActualFields.length ? `<section class="panel"><h3>Сравнение целевых и достигнутых значений · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customPlanActualChart"></canvas></div></section>` : ""}${otherNumericFields.map((field, index) => `<section class="panel"><h3>${escapeHtml(field.name)} · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customChart${index}"></canvas></div></section>`).join("")}</div>` : `<section class="panel"><p>Добавьте числовые поля, чтобы строить графики по ним.</p></section>`}
+        <section class="panel"><h3>Данные карты</h3><div class="custom-data-table-wrap"><table class="custom-data-table"><thead><tr><th>Период</th>${fields.map(field => `<th>${escapeHtml(field.role === "plan" ? "Целевые значения" : field.role === "actual" ? "Достигнутые значения" : field.role === "progress" ? "Прогресс" : field.name)}</th>`).join("")}</tr></thead><tbody>${tableRows}</tbody></table></div></section>`;
+      if (planActualFields.length) {
+        const colors = { plan: "#2563eb", actual: "#16a34a" };
+        const splitOverlapPlugin = {
+          id: "splitPlanActualOverlap",
+          afterDatasetsDraw(chart) {
+            const planIndex = planActualFields.findIndex(field => field.role === "plan");
+            const actualIndex = planActualFields.findIndex(field => field.role === "actual");
+            if (planIndex < 0 || actualIndex < 0 || !chart.isDatasetVisible(planIndex) || !chart.isDatasetVisible(actualIndex)) return;
+            const planData = chart.data.datasets[planIndex]?.data || [];
+            const actualData = chart.data.datasets[actualIndex]?.data || [];
+            const planMeta = chart.getDatasetMeta(planIndex);
+            const actualMeta = chart.getDatasetMeta(actualIndex);
+            const ctx = chart.ctx;
+            for (let index = 0; index < Math.min(planData.length, actualData.length); index += 1) {
+              const planValue = planData[index];
+              const actualValue = actualData[index];
+              if (planValue === null || actualValue === null || !Number.isFinite(Number(planValue)) || Number(planValue) !== Number(actualValue)) continue;
+              const point = planMeta.data[index];
+              if (!point || !actualMeta.data[index]) continue;
+              const { x, y } = point.getProps(["x", "y"], true);
+              const radius = 7;
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(x - radius, y - radius, radius, radius * 2);
+              ctx.clip();
+              ctx.beginPath();
+              ctx.arc(x, y, radius, 0, Math.PI * 2);
+              ctx.fillStyle = colors.actual;
+              ctx.fill();
+              ctx.restore();
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(x, y - radius, radius, radius * 2);
+              ctx.clip();
+              ctx.beginPath();
+              ctx.arc(x, y, radius, 0, Math.PI * 2);
+              ctx.fillStyle = colors.plan;
+              ctx.fill();
+              ctx.restore();
+              ctx.beginPath();
+              ctx.arc(x, y, radius, 0, Math.PI * 2);
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(x, y - radius + 1);
+              ctx.lineTo(x, y + radius - 1);
+              ctx.strokeStyle = "#ffffff";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+        };
+        const planField = planActualFields.find(field => field.role === "plan");
+        const actualField = planActualFields.find(field => field.role === "actual");
+        const valuesForField = field => rows.map(row => {
+          const value = row.values?.[field.id];
+          return value === "" || value === null || value === undefined ? null : cleanNumber(value);
+        });
+        const planValues = planField ? valuesForField(planField) : [];
+        const actualValues = actualField ? valuesForField(actualField) : [];
+        makeLineChart("customPlanActualChart", {
+          labels: rows.map(row => row.period),
+          datasets: planActualFields.map(field => {
+            const dataset = {
+              label: field.role === "plan" ? "Целевые значения" : "Достигнутые значения",
+              data: valuesForField(field),
+              borderColor: colors[field.role],
+              backgroundColor: colors[field.role],
+              pointBackgroundColor: colors[field.role],
+              tension: 0.25,
+              fill: false,
+              spanGaps: true,
+              order: field.role === "actual" ? 0 : 1
+            };
+            if (field.role === "plan" && actualField) {
+              dataset.segment = {
+                borderColor: context => {
+                  if (!context.chart.isDatasetVisible(planActualFields.findIndex(item => item.role === "actual"))) return colors.plan;
+                  const start = context.p0DataIndex;
+                  const end = context.p1DataIndex;
+                  const overlapsAtStart = planValues[start] !== null && actualValues[start] !== null && planValues[start] === actualValues[start];
+                  const overlapsAtEnd = planValues[end] !== null && actualValues[end] !== null && planValues[end] === actualValues[end];
+                  return overlapsAtStart && overlapsAtEnd ? colors.actual : colors.plan;
+                }
+              };
+            }
+            return dataset;
+          })
+        }, false, false, rows.map(row => row.tooltipLabel || row.period), false, [splitOverlapPlugin]);
+      }
+      otherNumericFields.forEach((field, index) => {
         const values = rows.map(row => {
           const value = row.values?.[field.id];
           return value === "" || value === null || value === undefined ? null : cleanNumber(value);
@@ -7212,11 +7406,13 @@
         const labelsCount = Array.isArray(data.labels) ? data.labels.length : 0;
         overviewFrame.style.minWidth = `${labelsCount * 90}px`;
       }
-      state.charts.push(new Chart(ctx, {
+      const chart = new Chart(ctx, {
         type: "bar",
         data,
         options: chartOptions(percentScale, false, wrapLabels, weekAxis, tooltipTitles)
-      }));
+      });
+      state.charts.push(chart);
+      addChartFullscreenButton(chart);
     }
 
     function makeStageBarChart(id, data) {
@@ -7227,25 +7423,77 @@
         const labelsCount = Array.isArray(data.labels) ? data.labels.length : 0;
         overviewFrame.style.minWidth = `${labelsCount * 90}px`;
       }
-      state.charts.push(new Chart(ctx, {
+      const chart = new Chart(ctx, {
         type: "bar",
         data,
         options: chartOptions(false, false, true, false, [], "stage")
-      }));
+      });
+      state.charts.push(chart);
+      addChartFullscreenButton(chart);
     }
 
-    function makeLineChart(id, data, percentScale = false, showDoneScale = false, tooltipTitles = [], weekAxis = true) {
+    function makeLineChart(id, data, percentScale = false, showDoneScale = false, tooltipTitles = [], weekAxis = true, plugins = []) {
       const ctx = document.getElementById(id);
       if (!ctx) return;
       const options = chartOptions(percentScale, showDoneScale, false, weekAxis, tooltipTitles);
-      state.charts.push(new Chart(ctx, {
+      const chart = new Chart(ctx, {
         type: "line",
         data,
-        options
-      }));
+        options,
+        plugins
+      });
+      state.charts.push(chart);
+      addChartFullscreenButton(chart);
+    }
+
+    function addChartFullscreenButton(chart) {
+      const frame = chart.canvas.closest(".chart-frame");
+      if (!frame || frame.querySelector(".chart-fullscreen-button")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chart-fullscreen-button";
+      button.title = "Развернуть график";
+      button.setAttribute("aria-label", "Развернуть график на весь экран");
+      button.setAttribute("aria-pressed", "false");
+      button.textContent = "⛶";
+      button.addEventListener("click", () => {
+        if (fullscreenChartFrame === frame) closeFullscreenChart();
+        else openFullscreenChart(frame);
+      });
+      frame.appendChild(button);
+    }
+
+    function openFullscreenChart(frame) {
+      if (fullscreenChartFrame && fullscreenChartFrame !== frame) closeFullscreenChart();
+      fullscreenChartFrame = frame;
+      frame.classList.add("is-fullscreen");
+      document.body.classList.add("chart-fullscreen-active");
+      const button = frame.querySelector(".chart-fullscreen-button");
+      if (button) {
+        button.title = "Вернуть обычный размер";
+        button.setAttribute("aria-label", "Вернуть график к обычному размеру");
+        button.setAttribute("aria-pressed", "true");
+      }
+      requestAnimationFrame(() => state.charts.find(chart => chart.canvas.closest(".chart-frame") === frame)?.resize());
+    }
+
+    function closeFullscreenChart() {
+      if (!fullscreenChartFrame) return;
+      const frame = fullscreenChartFrame;
+      fullscreenChartFrame = null;
+      frame.classList.remove("is-fullscreen");
+      document.body.classList.remove("chart-fullscreen-active");
+      const button = frame.querySelector(".chart-fullscreen-button");
+      if (button) {
+        button.title = "Развернуть график";
+        button.setAttribute("aria-label", "Развернуть график на весь экран");
+        button.setAttribute("aria-pressed", "false");
+      }
+      requestAnimationFrame(() => state.charts.find(chart => chart.canvas.closest(".chart-frame") === frame)?.resize());
     }
 
     function destroyCharts() {
+      closeFullscreenChart();
       state.charts.forEach(chart => chart.destroy());
       state.charts = [];
     }
