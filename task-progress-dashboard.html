@@ -3911,6 +3911,18 @@
       return bounds ? `${formatRuDate(bounds.start)} – ${formatRuDate(bounds.end)}` : "";
     }
 
+    function customChartAxisLabel(task, row) {
+      if (task.customSchema.granularity !== "week") return row.period;
+      const bounds = customRowPeriodBounds(task, row);
+      if (!bounds) return row.period;
+
+      const date = value => new Intl.DateTimeFormat("ru-RU", {
+        day: "2-digit",
+        month: "2-digit"
+      }).format(value);
+      return `${date(bounds.start)} – ${date(bounds.end)}`;
+    }
+
     function customPeriodAxisDateTooltip(dates) {
       return {
         id: "customPeriodAxisDateTooltip",
@@ -4085,6 +4097,7 @@
       const otherNumericFields = numericFields.filter(field => !["plan", "actual"].includes(field.role));
       const chartCount = (planActualFields.length ? 1 : 0) + otherNumericFields.length;
       const chartTitleSuffix = task.customSchema.granularity === "week" ? "по неделям" : task.customSchema.granularity === "month" ? "по месяцам" : "по кварталам";
+      const customChartLabels = rows.map(row => customChartAxisLabel(task, row));
       const tableRows = rows.map(row => {
         const index = task.rows.indexOf(row);
         const periodDate = customRowDateRange(task, row);
@@ -4098,8 +4111,8 @@
       content.innerHTML = `
         <div class="custom-map-actions"><button id="editCustomMapButton" class="button" type="button">Изменить структуру</button><button id="deleteCustomMapButton" class="button" type="button">Удалить карту</button></div>
         <div class="grid cards">${metric("Статус", status.label, status.detail, `status-${status.key}`)}${metric("Прогресс", formatPercent(summary.quarterProgress))}${summary.customPlan !== null ? metric("Запланировано", formatNumber(summary.customPlan)) : ""}${summary.customActual !== null ? metric("Фактически достигнуто", formatNumber(summary.customActual)) : ""}</div>
-        ${chartCount ? `<div class="grid charts">${planActualFields.length ? `<section class="panel"><h3>Сравнение целевых и достигнутых значений · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customPlanActualChart"></canvas></div></section>` : ""}${otherNumericFields.map((field, index) => `<section class="panel"><h3>${escapeHtml(field.name)} · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customChart${index}"></canvas></div></section>`).join("")}</div>` : `<section class="panel"><p>Добавьте числовые поля, чтобы строить графики по ним.</p></section>`}
-        <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Данные карты</h3>${commentFields.length ? `<button id="toggleCustomCommentsButton" class="button" type="button" aria-expanded="${commentsExpanded}" aria-controls="customDataTable">${commentsExpanded ? "Скрыть комментарии" : "Показать комментарии"}${!commentsExpanded && hasSavedComments ? " · заполнены" : ""}</button>` : ""}</div><div class="custom-data-table-wrap"><table id="customDataTable" class="custom-data-table${commentFields.length && !commentsExpanded ? " comments-collapsed" : ""}"><colgroup><col class="period-column">${fields.map(field => `<col class="${field.role === "plan" ? "plan-value-column" : field.role === "actual" ? "actual-value-column" : ""}" data-custom-column="${escapeHtml(field.id)}"${commentFieldIds.has(field.id) && !commentsExpanded ? " hidden" : ""}>`).join("")}</colgroup><thead><tr><th>Период</th>${fields.map(field => `<th data-custom-column="${escapeHtml(field.id)}"${commentFieldIds.has(field.id) && !commentsExpanded ? " hidden" : ""}>${escapeHtml(field.role === "plan" ? "Целевые значения" : field.role === "actual" ? "Достигнутые значения" : field.role === "progress" ? "Прогресс" : field.name)}</th>`).join("")}</tr></thead><tbody>${tableRows}</tbody></table></div></section>`;
+        ${chartCount ? `<div class="grid charts">${planActualFields.length ? `<section class="panel"><h3>Сравнение плана и факта · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customPlanActualChart"></canvas></div></section>` : ""}${otherNumericFields.map((field, index) => `<section class="panel"><h3>${escapeHtml(field.name)} · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customChart${index}"></canvas></div></section>`).join("")}</div>` : `<section class="panel"><p>Добавьте числовые поля, чтобы строить графики по ним.</p></section>`}
+        <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Данные карты</h3>${commentFields.length ? `<button id="toggleCustomCommentsButton" class="button" type="button" aria-expanded="${commentsExpanded}" aria-controls="customDataTable">${commentsExpanded ? "Скрыть комментарии" : "Показать комментарии"}${!commentsExpanded && hasSavedComments ? " · заполнены" : ""}</button>` : ""}</div><div class="custom-data-table-wrap"><table id="customDataTable" class="custom-data-table${commentFields.length && !commentsExpanded ? " comments-collapsed" : ""}"><colgroup><col class="period-column">${fields.map(field => `<col class="${field.role === "plan" ? "plan-value-column" : field.role === "actual" ? "actual-value-column" : ""}" data-custom-column="${escapeHtml(field.id)}"${commentFieldIds.has(field.id) && !commentsExpanded ? " hidden" : ""}>`).join("")}</colgroup><thead><tr><th>Период</th>${fields.map(field => `<th data-custom-column="${escapeHtml(field.id)}"${commentFieldIds.has(field.id) && !commentsExpanded ? " hidden" : ""}>${escapeHtml(field.role === "plan" ? "План" : field.role === "actual" ? "Факт" : field.role === "progress" ? "Прогресс" : field.name)}</th>`).join("")}</tr></thead><tbody>${tableRows}</tbody></table></div></section>`;
       if (planActualFields.length) {
         const colors = { plan: "#2563eb", actual: "#16a34a" };
         const splitOverlapPlugin = {
@@ -4161,11 +4174,16 @@
         });
         const planValues = planField ? valuesForField(planField) : [];
         const actualValues = actualField ? valuesForField(actualField) : [];
+        const chartFields = [...planActualFields].sort((left, right) => {
+          const leftOrder = left.role === "plan" ? 0 : 1;
+          const rightOrder = right.role === "plan" ? 0 : 1;
+          return leftOrder - rightOrder;
+        });
         makeLineChart("customPlanActualChart", {
-          labels: rows.map(row => row.period),
-          datasets: planActualFields.map(field => {
+          labels: customChartLabels,
+          datasets: chartFields.map(field => {
             const dataset = {
-              label: field.role === "plan" ? "Целевые значения" : "Достигнутые значения",
+              label: field.role === "plan" ? "План" : "Факт",
               data: valuesForField(field),
               borderColor: colors[field.role],
               backgroundColor: colors[field.role],
@@ -4178,7 +4196,7 @@
             if (field.role === "plan" && actualField) {
               dataset.segment = {
                 borderColor: context => {
-                  if (!context.chart.isDatasetVisible(planActualFields.findIndex(item => item.role === "actual"))) return colors.plan;
+                  if (!context.chart.isDatasetVisible(chartFields.findIndex(item => item.role === "actual"))) return colors.plan;
                   const start = context.p0DataIndex;
                   const end = context.p1DataIndex;
                   const overlapsAtStart = planValues[start] !== null && actualValues[start] !== null && planValues[start] === actualValues[start];
@@ -4189,17 +4207,17 @@
             }
             return dataset;
           })
-        }, false, false, rows.map(row => row.period), false, [splitOverlapPlugin, customPeriodAxisDateTooltip(rows.map(row => customRowDateTooltip(task, row)))], true);
+        }, false, false, rows.map(row => row.period), false, [splitOverlapPlugin], true);
       }
       otherNumericFields.forEach((field, index) => {
         const values = rows.map(row => {
           const value = row.values?.[field.id];
           return value === "" || value === null || value === undefined ? null : cleanNumber(value);
         });
-        makeLineChart(`customChart${index}`, { labels: rows.map(row => row.period), datasets: [{
+        makeLineChart(`customChart${index}`, { labels: customChartLabels, datasets: [{
           label: field.name, data: values, borderColor: ["#2563eb", "#16a34a", "#f97316", "#9333ea", "#0891b2"][index % 5],
           backgroundColor: "rgba(37, 99, 235, 0.12)", pointBackgroundColor: ["#2563eb", "#16a34a", "#f97316", "#9333ea", "#0891b2"][index % 5], cubicInterpolationMode: "monotone", fill: false, spanGaps: true
-        }] }, field.type === "percent", false, rows.map(row => row.period), false, [customPeriodAxisDateTooltip(rows.map(row => customRowDateTooltip(task, row)))], true);
+        }] }, field.type === "percent", false, rows.map(row => row.period), false, [], true);
       });
     }
 
@@ -7499,7 +7517,13 @@
               boxWidth: 14,
               boxHeight: 14,
               padding: 14,
-              font: { size: 12 }
+              font: { size: 12 },
+              sort: (left, right) => {
+                const order = { "План": 0, "Факт": 1 };
+                const leftOrder = order[left.text] ?? 100;
+                const rightOrder = order[right.text] ?? 100;
+                return leftOrder - rightOrder;
+              }
             }
           },
           tooltip: {
