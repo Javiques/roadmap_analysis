@@ -148,38 +148,6 @@
       background: #60a5fa;
     }
 
-    .empty-sidebar-state {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      min-height: 320px;
-    }
-
-    .empty-sidebar-source {
-      border: 1px solid rgba(96, 165, 250, 0.45);
-      border-radius: 10px;
-      padding: 14px;
-      background: rgba(37, 99, 235, 0.1);
-    }
-
-    .empty-sidebar-source p {
-      margin-top: 9px;
-      color: #bfdbfe;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-
-    .empty-sidebar-actions {
-      display: grid;
-      gap: 9px;
-      margin-top: auto;
-      padding-top: 28px;
-    }
-
-    .empty-sidebar-actions .sidebar-action {
-      padding-block: 11px;
-    }
-
     .empty-workspace {
       max-width: 940px;
       margin: clamp(24px, 7vh, 72px) auto;
@@ -190,13 +158,51 @@
       box-shadow: 0 18px 48px rgba(15, 23, 42, 0.06);
     }
 
-    .empty-workspace h3 { margin: 0; font-size: clamp(22px, 3vw, 30px); }
-    .empty-workspace > p { max-width: 650px; margin: 10px 0 24px; color: var(--muted); line-height: 1.6; }
+    .empty-workspace h2 { margin: 0 0 24px; font-size: clamp(22px, 3vw, 30px); text-align: center; }
+    .map-preview { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: #f8fafc; }
+    .map-preview summary { padding: 12px 14px; cursor: pointer; font-weight: 700; }
+    .map-preview summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .map-preview-content { padding: 0 14px 14px; }
+    .map-preview-content .form-help { margin-bottom: 8px; }
+    .map-preview .table-wrap { max-height: clamp(200px, 38vh, 360px); margin-top: 0; overflow: auto; }
+    .map-preview table { width: 100%; min-width: 0; }
+    .custom-data-table col.completion-column { width: 130px; }
+    .map-data-heading { margin-bottom: 10px; }
+    .map-data-heading h3 { margin: 0; }
+    .map-data-summary { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 5px; font-size: 13px; }
+    .plan-balance-balanced { color: #166534; }
+    .plan-balance-under { color: #92400e; }
+    .plan-balance-over { color: #b42318; }
+    .custom-data-table .completion-value {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 34px;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #1f2937;
+      font-variant-numeric: tabular-nums;
+    }
+    .map-preview table :is(th, td), table.custom-data-table :is(th, td) { padding-inline: 12px; vertical-align: middle; }
+    .map-preview th, .custom-data-table th { height: 38px; }
+    .map-preview td, .custom-data-table td { height: 50px; }
+    .empty-workspace-group + .empty-workspace-group { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .empty-workspace-group h3 { margin: 0 0 12px; text-align: center; }
     .empty-workspace-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .empty-workspace-action { display: grid; gap: 6px; min-height: 92px; padding: 16px; text-align: left; }
-    .empty-workspace-action span { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.4; }
-    .empty-workspace-action.primary span { color: rgba(255, 255, 255, 0.88); }
-    @media (max-width: 700px) { .empty-workspace { margin: 16px auto; padding: 22px; } .empty-workspace-actions { grid-template-columns: 1fr; } }
+    .empty-workspace-actions.import-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .empty-workspace-file { display: grid; grid-template-rows: 1fr auto; min-width: 0; }
+    .empty-workspace-action { display: grid; align-content: start; gap: 5px; width: 100%; padding: 12px 14px; text-align: left; }
+    .empty-workspace-action small { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
+    .empty-workspace-action.primary small { color: rgba(255, 255, 255, 0.9); }
+    .empty-workspace-change { justify-self: start; color: var(--primary-dark); margin: 6px 0 0; width: auto; }
+    #emptyWorkspaceError { margin-top: 16px; }
+    #initialBugReportButton { width: auto; flex: 1; }
+    @media (max-width: 700px) {
+      .empty-workspace { margin: 16px auto; padding: 22px; }
+      .empty-workspace-actions, .empty-workspace-actions.import-actions { grid-template-columns: 1fr; }
+    }
 
     .settings-backdrop {
       position: fixed;
@@ -269,7 +275,7 @@
       background: rgba(255, 255, 255, 0.15);
     }
 
-    .settings-group + .settings-group {
+    .settings-group:not([hidden]) + .settings-group {
       margin-top: 22px;
       padding-top: 22px;
       border-top: 1px solid rgba(148, 163, 184, 0.2);
@@ -660,6 +666,30 @@
     .period-control select {
       padding-block: 8px;
     }
+
+    .topbar-controls { --period-control-height: 36px; display: flex; align-items: flex-end; justify-content: flex-end; gap: 8px; min-width: 0; }
+    .topbar-controls .period-control select { height: var(--period-control-height); padding-block: 0; }
+    .topbar-controls:has(.card-actions:not([hidden])) .period-control { min-width: 0; width: clamp(125px, 13vw, 175px); }
+    .card-actions { position: relative; flex: 0 0 auto; }
+    .card-actions > summary { display: grid; place-items: center; width: var(--period-control-height); height: var(--period-control-height); padding: 0; font-size: 18px; line-height: 1; list-style: none; }
+    .card-actions > summary::-webkit-details-marker { display: none; }
+    .card-actions > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .card-actions-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 5;
+      display: grid;
+      width: max-content;
+      min-width: 180px;
+      padding: 5px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+    .card-actions-menu .button { border-color: transparent; text-align: left; }
+    .card-actions-menu #deleteCustomMapButton { color: #b42318; }
 
     .grid {
       display: grid;
@@ -1341,6 +1371,9 @@
     }
 
     .chart-fullscreen-button:hover { background: #f1f5f9; }
+    .plan-chart-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+    .plan-chart-heading h3 { margin: 0; }
+    .plan-chart-heading select { width: auto; max-width: 100%; padding: 6px 10px; }
 
     .chart-frame.is-fullscreen {
       position: fixed;
@@ -1380,6 +1413,7 @@
       padding: 24px;
       background: rgba(15, 23, 42, 0.55);
     }
+
 
     .modal[hidden] {
       display: none;
@@ -1783,7 +1817,7 @@
     }
     .builder-fields-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.builder-fields{display:grid;gap:8px}.builder-field-row{display:grid;grid-template-columns:minmax(130px,1.5fr) minmax(110px,1fr) minmax(110px,1fr) auto;gap:8px;align-items:center}.builder-field-row input,.builder-field-row select{min-width:0}.builder-remove-field{padding:6px 10px}.custom-data-table-wrap{overflow:auto;max-height:560px}.custom-data-table{width:100%;border-collapse:collapse;min-width:640px}.custom-data-table th,.custom-data-table td{padding:8px;border-bottom:1px solid var(--border,#e5e7eb);text-align:left;vertical-align:middle}.custom-data-table th{position:sticky;top:0;background:#f8fafc;z-index:1}.custom-data-table input,.custom-data-table select{width:100%;min-width:90px}.custom-period{white-space:nowrap;font-weight:600}.custom-legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.custom-legend span{padding:4px 9px;border-radius:999px;background:#f1f5f9;font-size:12px}@media(max-width:700px){.builder-field-row{grid-template-columns:1fr 1fr}.builder-field-row input:first-child{grid-column:1/-1}}
     .stage-draft-header{display:flex;justify-content:space-between;align-items:center;gap:16px}.stage-draft-list{display:grid;gap:8px;margin:12px 0}.stage-draft-card{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid #dfe5ee;border-radius:12px;background:#fff}.stage-draft-number{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#edf2ff;color:#3157a4;font-weight:700}.stage-draft-main{display:grid;gap:3px;min-width:0}.stage-draft-main span{color:#667085;font-size:12px}.stage-draft-empty{padding:14px;border:1px dashed #cbd5e1;border-radius:12px;color:#667085}.stage-shift-setting{display:flex;align-items:center;gap:8px;margin-right:auto}.flex-stage-calendar{display:grid;gap:16px}.flex-stage-quarter{border:1px solid #e1e7ef;border-radius:14px;overflow:hidden}.flex-stage-quarter h4{margin:0;padding:10px 14px;background:#f5f7fb}.flex-stage-weeks{display:grid;grid-template-columns:repeat(7,minmax(105px,1fr));gap:6px;padding:8px;overflow:auto}.stage-week-cell{min-height:92px;padding:7px;border:1px dashed #d2d9e4;border-radius:9px;background:#fbfcfe}.stage-week-cell.is-drop-target{background:#edf4ff;border-color:#4c7ee8}.stage-week-label{font-size:11px;color:#667085;margin-bottom:6px}.stage-week-task{padding:6px 7px;margin:4px 0;border-radius:7px;background:#edf2ff;color:#203960;font-size:12px;cursor:grab;user-select:none}.stage-week-task:active{cursor:grabbing}.stage-week-task small{display:block;color:#667085;margin-top:3px}.stage-calendar-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.stage-calendar-tools label{display:flex;align-items:center;gap:8px}@media(max-width:900px){.flex-stage-weeks{grid-template-columns:repeat(4,minmax(120px,1fr))}}@media(max-width:600px){.stage-draft-card{grid-template-columns:32px 1fr}.stage-draft-card button{grid-row:2}.flex-stage-weeks{grid-template-columns:repeat(2,minmax(135px,1fr))}.stage-calendar-tools{align-items:flex-start;flex-direction:column}}
-    .custom-data-table{table-layout:fixed}.custom-data-table col.period-column{width:240px}.custom-data-table col.plan-value-column{width:220px}.custom-data-table col.actual-value-column{width:180px}.custom-data-table.comments-collapsed{width:max-content;min-width:640px}.custom-data-table th:nth-child(2),.custom-data-table td:nth-child(2){padding-left:66px}.custom-data-table input,.custom-data-table select{height:34px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2937;box-sizing:border-box}.custom-data-table input:focus,.custom-data-table select:focus{outline:2px solid rgba(59,130,246,.18);border-color:#3b82f6}.custom-period{white-space:nowrap;font-weight:400}.custom-period strong{font-weight:700}
+    .custom-data-table{table-layout:fixed}.custom-data-table col.period-column{width:240px}.custom-data-table col.plan-value-column{width:220px}.custom-data-table col.actual-value-column{width:180px}.custom-data-table input,.custom-data-table select{height:34px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#1f2937;box-sizing:border-box}.custom-data-table input:focus,.custom-data-table select:focus{outline:2px solid rgba(59,130,246,.18);border-color:#3b82f6}.custom-period{white-space:nowrap;font-weight:400}.custom-period strong{font-weight:700}
 </style>
 </head>
 <body>
@@ -1818,27 +1852,11 @@
         </div>
       </div>
 
-      <div id="emptySidebarState" class="empty-sidebar-state">
-        <section class="empty-sidebar-source" aria-labelledby="emptySidebarSourceTitle">
-          <span id="emptySidebarSourceTitle" class="sidebar-section-title">Выбор дорожных карт</span>
-          <button id="initialOpenRoadmapButton" class="sidebar-action primary" type="button">Выбрать Excel-файл</button>
-          <button id="initialChangeRoadmapFileButton" class="upload-file-change" type="button" hidden>Выбрать другой файл</button>
-          <p id="initialRoadmapStatus">Загрузите рабочий файл с дорожными картами.</p>
-        </section>
-
-        <div class="empty-sidebar-actions">
-          <button id="initialNewRoadmapButton" class="sidebar-action" type="button">Новая дорожная карта</button>
-    <button id="initialBuilderButton" class="sidebar-action" type="button">Конструктор карт</button>
-    <button id="initialImportExcelMapButton" class="sidebar-action" type="button">Импортировать таблицу Excel</button>
-    <button id="initialImportCustomMapsButton" class="sidebar-action" type="button">Загрузить файл конструктора</button>
-          <button id="initialBugReportButton" class="sidebar-action" type="button">Сообщить о проблеме</button>
-        </div>
-      </div>
-
       <div id="sidebarSettings" class="sidebar-settings">
         <button id="helpButton" class="settings-button help-button" type="button" aria-label="Как пользоваться инструментом" aria-haspopup="dialog" aria-controls="helpModal" title="Как пользоваться инструментом">
           <span aria-hidden="true">?</span>
         </button>
+        <button id="initialBugReportButton" class="sidebar-action" type="button">Сообщить о проблеме</button>
         <button id="settingsButton" class="settings-button" type="button" aria-label="Настройки и действия" aria-expanded="false" aria-controls="settingsDrawer" title="Настройки и действия" hidden>
           <span aria-hidden="true">⚙</span>
           <span id="settingsChangeIndicator" class="settings-change-indicator" hidden></span>
@@ -1848,16 +1866,26 @@
     </aside>
 
     <main>
-      <div class="topbar">
+      <div id="workspaceTopbar" class="topbar">
         <div>
           <h2 id="pageTitle">Дашборд всех карт</h2>
           <p id="pageSubtitle">Сводная вкладка появится после загрузки файла.</p>
         </div>
-        <div id="statusBox" class="status period-control">
-          <label for="quarterFilter">Период</label>
-          <select id="quarterFilter" disabled>
-            <option value="all">Все кварталы</option>
-          </select>
+        <div class="topbar-controls">
+          <div id="statusBox" class="status period-control">
+            <label for="quarterFilter">Период</label>
+            <select id="quarterFilter" disabled>
+              <option value="all">Все кварталы</option>
+            </select>
+          </div>
+          <details id="currentMapActions" class="card-actions" hidden>
+            <summary class="button" aria-label="Действия карты" title="Действия карты"><span aria-hidden="true">⚙</span></summary>
+            <div class="card-actions-menu">
+              <button id="editCustomMapButton" class="button" type="button">Изменить структуру</button>
+              <button id="downloadCustomMapButton" class="button" type="button">Скачать карту</button>
+              <button id="deleteCustomMapButton" class="button" type="button">Удалить карту</button>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -1923,13 +1951,20 @@
           <section class="help-section full">
             <h3>Быстрый старт</h3>
             <ol>
-              <li><strong>Откройте Excel-файл.</strong> При первом запуске нажмите «Выбрать Excel-файл». После загрузки заменить источник можно через шестерёнку справа внизу.</li>
+              <li><strong>Откройте Excel-файл.</strong> На стартовой странице нажмите «Открыть Excel-файл» или «Открыть сохранённый Excel». Для выбора другой книги нажмите «Сменить файл». После загрузки смена источника доступна через шестерёнку.</li>
               <li><strong>Посмотрите общую картину.</strong> «Дашборд всех карт» показывает прогресс, план, выполнение и задачи, требующие внимания.</li>
               <li><strong>Откройте нужную карту.</strong> Используйте список «Дорожная карта» и поиск в левой панели.</li>
               <li><strong>Выберите период.</strong> Справа сверху доступны все периоды, отдельный год или квартал. Если в файле только один год, будет показан вариант «Все кварталы».</li>
               <li><strong>Внесите результат.</strong> Внутри карты нажмите карандаш в блоке статуса. Для количественной карты выберите неделю, для этапной — этап; затем укажите выполнение и при необходимости комментарий.</li>
+              <li><strong>Сравните проценты.</strong> Если карта использует план и факт, верхний «Прогресс» показывает выполнение за весь выбранный диапазон. «Выполнение, %» в таблице рассчитывается по одной строке. При пустом факте или неположительном плане отображается прочерк. Если у карты есть своё поле прогресса, таблица использует его.</li>
+              <li><strong>Оцените темп.</strong> Под строкой «Распределено по карте» отображается темп по выбранному периоду. Там показаны остаток до цели и нужный темп. Подпись «Идём по плану» или «Отстаём» сравнивает его со средним фактом завершённых периодов с заполненными данными.</li>
+              <li><strong>Сравните накопительный план и факт.</strong> В графике универсальной карты выберите «Накопительно». Каждая точка показывает сумму с начала выбранного диапазона. Пустой факт остаётся без точки. Режим «По периодам» показывает значения отдельных недель, месяцев или кварталов.</li>
+              <li><strong>Проверьте сумму плана.</strong> Над таблицей «Данные карты» показана сумма по всей карте. При правке «Плана» сразу видно, сколько осталось распределить или на сколько превышена общая цель. Выбранный фильтр периода на эту сверку не влияет. Правки сохраняются и при расхождении.</li>
               <li><strong>Создайте новую карту.</strong> В окне «Новая дорожная карта» выберите количественный или этапный формат. В этапном формате каждый этап добавляется отдельно: укажите дату начала, длительность и при необходимости повторение.</li>
               <li><strong>Создайте собственную структуру.</strong> Откройте «Конструктор карт», задайте поля, период и измеритель прогресса. Новые карты доступны рядом с Excel-картами.</li>
+              <li><strong>Проверьте карту перед созданием.</strong> Откройте «Предпросмотр», чтобы увидеть количество периодов и общий план. Прокрутите таблицу, чтобы проверить любой период или даты и повторы этапов. Для сохранения нажмите кнопку создания.</li>
+              <li>В месячной карте общий план распределяется целыми числами. Дробная сумма округляется до ближайшего целого. При равномерном распределении остаток получают первые месяцы.</li>
+              <li><strong>Распределите общий план.</strong> В конструкторе шаг временной шкалы находится рядом с типом карты. Под датами укажите общий план и выберите способ распределения. При «Пике в середине» план 6 000 на три месяца разложится как 1 000 / 4 000 / 1 000. При другой общей сумме сохраняется пропорция, а итог совпадает с заданным планом после округления.</li>
               <li><strong>Подключите готовую таблицу Excel.</strong> Выберите «Импортировать таблицу Excel», укажите лист, строку заголовков и столбец периода, затем сопоставьте остальные столбцы и роли.</li>
               <li><strong>Сохраните изменения.</strong> Откройте шестерёнку и нажмите «Скачать Excel». Исходный файл не перезаписывается — создаётся обновлённая копия.</li>
             </ol>
@@ -1983,7 +2018,14 @@
           </section>
         </div>
 
-        <div class="help-note"><strong>Важно:</strong> изменения сначала существуют только в открытом дашборде. Чтобы передать их коллегам или сохранить для следующей работы, скачайте обновлённый Excel через меню настроек.</div>
+        <div class="help-note">
+          <strong>Передача карт</strong>
+          <ul>
+            <li>В универсальной карте нажмите шестерёнку рядом с фильтром «Период», чтобы изменить структуру, скачать или удалить карту.</li>
+            <li>Чтобы коллега продолжил работу, нажмите «Скачать карту». Коллега откроет JSON через «Загрузить файл конструктора». Совпадающие карты пропускаются, а отличающаяся версия той же карты добавляется отдельной копией.</li>
+            <li>Для Excel-карт, включая созданные в конструкторе этапные карты, скачайте обновлённый Excel через «Настройки и действия».</li>
+          </ul>
+        </div>
       </div>
       <div class="modal-footer">
         <button id="closeHelpModalButton" class="button primary" type="button">Понятно</button>
@@ -2068,6 +2110,10 @@
             <div class="form-field full" id="roadmapStageBuilderField" hidden>
               <div class="stage-draft-header"><div><strong>Этапы плана</strong><div class="form-help">У каждого этапа свой срок, длительность и повторение. Нумерация назначается автоматически.</div></div><button id="addRoadmapStageButton" class="button primary" type="button">+ Добавить этап</button></div>
               <div id="roadmapStageDraftList" class="stage-draft-list"></div>
+              <details id="stagePreview" class="map-preview">
+                <summary>Предпросмотр</summary>
+                <div id="stagePreviewContent" class="map-preview-content"></div>
+              </details>
             </div>
           </div>
         </div>
@@ -2111,16 +2157,33 @@
             <div class="form-field"><label for="builderName">Название карты</label><input id="builderName" required maxlength="100" placeholder="Например, Запуск продукта"></div>
             <div class="form-field"><label for="builderOwner">Ответственный</label><input id="builderOwner" maxlength="120" placeholder="Фамилия И. О."></div>
             <div class="form-field" id="builderTypeField"><label for="builderMapType">Тип конструктора</label><select id="builderMapType"><option value="quantitative">Количественный</option><option value="stage">Этапный</option></select></div>
+            <div class="form-field" id="builderGranularityField"><label for="builderGranularity">Шаг временной шкалы</label><select id="builderGranularity"><option value="week">Неделя</option><option value="month" selected>Месяц</option><option value="quarter">Квартал</option></select></div>
             <div id="builderQuantitativeFields" class="form-field full"><div class="form-grid">
-              <div class="form-field"><label for="builderGranularity">Шаг временной шкалы</label><select id="builderGranularity"><option value="week">Неделя</option><option value="month" selected>Месяц</option><option value="quarter">Квартал</option></select></div>
               <div class="form-field"><label for="builderStartDate">Начало периода</label><input id="builderStartDate" type="date"></div>
               <div class="form-field"><label for="builderEndDate">Окончание периода</label><input id="builderEndDate" type="date"></div>
-              <div class="form-field" id="builderInitialPlanField"><label for="builderInitialPlan">Общий план на период</label><input id="builderInitialPlan" type="number" min="0" step="any" placeholder="Например, 1200"></div>
-              <div class="form-field full form-help" id="builderPlanHelp">Укажите общий план: при создании он распределится по периодам. При изменении карты существующее распределение сохранится, пока вы не измените сумму или диапазон. Факт можно заполнять позже.</div>
+              <div class="form-field" id="builderInitialPlanField">
+                <label for="builderInitialPlan">Общий план на период</label>
+                <input id="builderInitialPlan" type="number" min="0" step="any" placeholder="Например, 1200">
+              </div>
+              <div class="form-field" id="builderDistributionField">
+                <label for="builderPlanDistribution">Распределение плана</label>
+                <select id="builderPlanDistribution" disabled>
+                  <option value="even">Равномерно</option>
+                  <option value="front">Больше в начале</option>
+                  <option value="growth">С ростом к концу</option>
+                  <option value="peak">Пик в середине</option>
+                  <option value="phased" hidden>Рост в три этапа (прежний способ)</option>
+                </select>
+              </div>
+              <div class="form-field full form-help" id="builderPlanHelp">По неделям и месяцам общий план распределяется целыми единицами. Дробная сумма округляется перед распределением. Откройте предпросмотр, чтобы проверить план по периодам.</div>
             </div></div>
             <div class="form-field full"><label for="builderDescription">Описание / цель</label><textarea id="builderDescription" placeholder="Цель и ожидаемый результат"></textarea></div>
             <div class="form-field full" id="builderDataFields"><div class="builder-fields-heading"><strong>Поля данных</strong><button id="addBuilderField" class="button" type="button">Добавить поле</button></div><div id="builderFields" class="builder-fields"></div><div class="form-help">Роли нужны только для общего расчёта прогресса: назначьте не более одного поля «План», одного «Факт» или одного «Прогресс, %». Остальные числовые поля оставьте «Без роли» — они всё равно появятся на отдельных графиках. Если пока есть только план, назначьте одно основное поле «План»; факт можно добавить позже.</div></div>
           </div>
+          <details id="builderPreview" class="map-preview">
+            <summary>Предпросмотр</summary>
+            <div id="builderPreviewContent" class="map-preview-content"></div>
+          </details>
         </div>
         <div class="modal-footer"><button id="cancelBuilderModal" class="button" type="button">Отмена</button><button class="button primary" type="submit">Создать карту</button></div>
       </form>
@@ -2297,7 +2360,7 @@
             <div class="form-field full">
               <label for="bugActual">Что произошло на самом деле?</label>
               <textarea id="bugActual" name="actual" required maxlength="3000" placeholder="Фактически…"></textarea>
-              <div id="bugFolderStatus" class="form-help">Сначала выберите папку bugs в левой панели. Контекст дашборда добавится автоматически.</div>
+              <div id="bugFolderStatus" class="form-help">Выберите папку bugs. Контекст дашборда добавится автоматически.</div>
             </div>
           </div>
         </div>
@@ -2351,7 +2414,7 @@
       bugDirectoryHandle: null,
       roadmapFileHandle: null
     };
-    const expandedCustomComments = new Set();
+    const cumulativeCustomCharts = new Set();
     let fullscreenChartFrame = null;
 
     const BASE_QUARTERS = ["Q1", "Q2", "Q3", "Q4"];
@@ -2367,11 +2430,6 @@
     const quarterFilter = document.getElementById("quarterFilter");
     const tabs = document.getElementById("tabs");
     const taskNavigation = document.getElementById("taskNavigation");
-    const emptySidebarState = document.getElementById("emptySidebarState");
-    const initialOpenRoadmapButton = document.getElementById("initialOpenRoadmapButton");
-    const initialChangeRoadmapFileButton = document.getElementById("initialChangeRoadmapFileButton");
-    const initialRoadmapStatus = document.getElementById("initialRoadmapStatus");
-    const initialNewRoadmapButton = document.getElementById("initialNewRoadmapButton");
     const initialBugReportButton = document.getElementById("initialBugReportButton");
     const dashboardOverviewButton = document.getElementById("dashboardOverviewButton");
     const taskPicker = document.getElementById("taskPicker");
@@ -2386,6 +2444,7 @@
     const settingsChangeIndicator = document.getElementById("settingsChangeIndicator");
     const settingsBackdrop = document.getElementById("settingsBackdrop");
     const settingsDrawer = document.getElementById("settingsDrawer");
+    const currentMapActions = document.getElementById("currentMapActions");
     const closeSettingsDrawerButton = document.getElementById("closeSettingsDrawer");
     const helpModal = document.getElementById("helpModal");
     const closeHelpModal = document.getElementById("closeHelpModal");
@@ -2420,18 +2479,19 @@
     const closeRoadmapModal = document.getElementById("closeRoadmapModal");
     const cancelRoadmapButton = document.getElementById("cancelRoadmapButton");
     const builderButton = document.getElementById("builderButton");
-    const initialBuilderButton = document.getElementById("initialBuilderButton");
-    const initialImportExcelMapButton = document.getElementById("initialImportExcelMapButton");
     const builderModal = document.getElementById("builderModal");
     const builderForm = document.getElementById("builderForm");
     const builderFields = document.getElementById("builderFields");
     const builderFormError = document.getElementById("builderFormError");
+    const builderPlanInput = document.getElementById("builderInitialPlan");
+    const builderPlanDistribution = document.getElementById("builderPlanDistribution");
+    const builderPreview = document.getElementById("builderPreview");
+    const stagePreview = document.getElementById("stagePreview");
     const closeBuilderModal = document.getElementById("closeBuilderModal");
     const cancelBuilderModal = document.getElementById("cancelBuilderModal");
     const addBuilderField = document.getElementById("addBuilderField");
     const exportCustomMapsButton = document.getElementById("exportCustomMapsButton");
     const importCustomMapsButton = document.getElementById("importCustomMapsButton");
-    const initialImportCustomMapsButton = document.getElementById("initialImportCustomMapsButton");
     const customMapsFileInput = document.getElementById("customMapsFileInput");
     const importExcelMapButton = document.getElementById("importExcelMapButton");
     const customExcelFileInput = document.getElementById("customExcelFileInput");
@@ -2484,16 +2544,15 @@
 
     fileInput.addEventListener("change", handleFile);
     openRoadmapButton.addEventListener("click", openRoadmapFile);
-    initialOpenRoadmapButton.addEventListener("click", openRoadmapFile);
     content.addEventListener("click", event => {
       const action = event.target.closest("[data-empty-action]")?.dataset.emptyAction;
       if (action === "excel") openRoadmapFile();
+      else if (action === "change-excel") chooseRoadmapFile();
       else if (action === "new") openRoadmapModal();
       else if (action === "builder") openBuilderModal();
       else if (action === "import-excel") customExcelFileInput.click();
       else if (action === "import-json") customMapsFileInput.click();
     });
-    initialChangeRoadmapFileButton.addEventListener("click", chooseRoadmapFile);
     changeRoadmapFileButton.addEventListener("click", chooseRoadmapFile);
     quarterFilter.addEventListener("change", () => {
       state.quarter = quarterFilter.value;
@@ -2518,9 +2577,15 @@
     });
     document.addEventListener("click", event => {
       if (!taskPicker.contains(event.target)) closeTaskPicker();
+      if (!currentMapActions.contains(event.target)) currentMapActions.open = false;
     });
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
+        if (currentMapActions.open) {
+          currentMapActions.open = false;
+          currentMapActions.querySelector("summary").focus();
+          return;
+        }
         closeFullscreenChart();
         closeTaskPicker();
         closeSettingsDrawerWindow();
@@ -2535,7 +2600,6 @@
       closeSettingsDrawerWindow();
       openRoadmapModal();
     });
-    initialNewRoadmapButton.addEventListener("click", openRoadmapModal);
     emailReportButton.addEventListener("click", () => {
       closeSettingsDrawerWindow();
       openEmailReportModalWindow();
@@ -2577,9 +2641,7 @@
     stageManagerList.addEventListener("click", handleStageManagerListClick);
     roadmapForm.addEventListener("submit", handleRoadmapSubmit);
     builderButton.addEventListener("click", () => { closeSettingsDrawerWindow(); openBuilderModal(); });
-    initialBuilderButton.addEventListener("click", openBuilderModal);
     importExcelMapButton.addEventListener("click", () => { closeSettingsDrawerWindow(); customExcelFileInput.click(); });
-    initialImportExcelMapButton.addEventListener("click", () => customExcelFileInput.click());
     customExcelFileInput.addEventListener("change", handleCustomExcelFile);
     customExcelSheet.addEventListener("change", renderCustomExcelMappings);
     customExcelHeaderRow.addEventListener("change", renderCustomExcelMappings);
@@ -2603,9 +2665,15 @@
     addBuilderField.addEventListener("click", () => addBuilderFieldRow());
     builderForm.addEventListener("submit", handleBuilderSubmit);
     builderForm.addEventListener("input", () => { builderFormError.hidden = true; });
+    builderPlanInput.addEventListener("input", () => {
+      builderPlanDistribution.disabled = builderPlanInput.value === "";
+    });
+    builderForm.addEventListener("input", renderBuilderPreview);
+    builderForm.addEventListener("change", renderBuilderPreview);
+    builderPreview.addEventListener("toggle", renderBuilderPreview);
+    stagePreview.addEventListener("toggle", renderStagePreview);
     exportCustomMapsButton.addEventListener("click", exportCustomMaps);
     importCustomMapsButton.addEventListener("click", () => customMapsFileInput.click());
-    initialImportCustomMapsButton.addEventListener("click", () => customMapsFileInput.click());
     customMapsFileInput.addEventListener("change", importCustomMaps);
     closeProgressModal.addEventListener("click", closeProgressModalWindow);
     cancelProgressButton.addEventListener("click", closeProgressModalWindow);
@@ -3180,27 +3248,22 @@
     }
 
     function updateRoadmapFileStatus() {
-      if (!supportsSavedRoadmapAccess()) {
-        changeRoadmapFileButton.hidden = true;
-        initialChangeRoadmapFileButton.hidden = true;
-        initialOpenRoadmapButton.textContent = "Выбрать Excel-файл";
-        const message = "Выберите Excel-файл. Быстрое повторное открытие доступно в Google Chrome или Microsoft Edge.";
-        roadmapFolderStatus.textContent = message;
-        initialRoadmapStatus.textContent = message;
-        return;
-      }
-
-      const fileName = state.roadmapFileHandle?.name;
+      const supported = supportsSavedRoadmapAccess();
+      const fileName = supported ? state.roadmapFileHandle?.name : "";
       changeRoadmapFileButton.hidden = !fileName;
-      initialChangeRoadmapFileButton.hidden = !fileName;
-      initialOpenRoadmapButton.textContent = fileName
-        ? "Открыть сохранённый файл"
-        : "Выбрать Excel-файл";
-      const message = fileName
+      roadmapFolderStatus.textContent = fileName
         ? `Сохранённый файл: «${fileName}».`
-        : "Выберите рабочий Excel-файл. При следующем запуске он откроется одной кнопкой.";
-      roadmapFolderStatus.textContent = message;
-      initialRoadmapStatus.textContent = message;
+        : supported
+          ? "Выберите рабочий Excel-файл. При следующем запуске он откроется одной кнопкой."
+          : "Выберите Excel-файл. Быстрое повторное открытие доступно в Google Chrome или Microsoft Edge.";
+
+      const launch = content.querySelector("[data-empty-file-label]");
+      if (!launch) return;
+      launch.textContent = fileName ? "Открыть сохранённый Excel" : "Открыть Excel-файл";
+      const fileHint = content.querySelector("[data-empty-file-hint]");
+      fileHint.textContent = fileName || "Готовая книга с дорожными картами";
+      fileHint.title = fileName || "";
+      content.querySelector('[data-empty-action="change-excel"]').hidden = !fileName;
     }
 
     async function ensureReadPermission(handle) {
@@ -3264,7 +3327,6 @@
           const message = "Не получено разрешение на чтение сохранённого файла. Выберите другой файл или повторите открытие.";
           showError(message);
           roadmapFolderStatus.textContent = message;
-          initialRoadmapStatus.textContent = message;
           return;
         }
         await loadRoadmapFile(await state.roadmapFileHandle.getFile());
@@ -3272,7 +3334,6 @@
         const message = "Не удалось открыть сохранённый файл. Выберите другой файл или повторите открытие.";
         showError(message);
         roadmapFolderStatus.textContent = message;
-        initialRoadmapStatus.textContent = message;
       }
     }
 
@@ -3372,9 +3433,9 @@
       }
     }
 
-    function saveCustomMaps() {
+    function saveCustomMaps(maps = state.customMaps) {
       try {
-        localStorage.setItem(CUSTOM_MAPS_STORAGE_KEY, JSON.stringify(state.customMaps));
+        localStorage.setItem(CUSTOM_MAPS_STORAGE_KEY, JSON.stringify(maps));
         return true;
       } catch (error) {
         showError("Не удалось сохранить универсальные карты в хранилище браузера. Скачайте файл конструктора, чтобы сохранить данные отдельно.");
@@ -3409,8 +3470,10 @@
         if (builderFields.children.length <= 1) return;
         row.remove();
         builderFormError.hidden = true;
+        renderBuilderPreview();
       });
       builderFields.appendChild(row);
+      renderBuilderPreview();
       if (!field.name) row.querySelector("[data-field-name]").focus();
       return row;
     }
@@ -3422,6 +3485,8 @@
 
     function openBuilderModal(editTask = null) {
       builderForm.reset();
+      builderPreview.open = false;
+      builderPreview.hidden = Boolean(editTask);
       builderForm.dataset.taskId = editTask?.id || "";
       setBuilderFormError("");
       const today = new Date();
@@ -3431,15 +3496,19 @@
       document.getElementById("builderMapType").value = "quantitative";
       document.getElementById("builderMapType").disabled = Boolean(editTask);
       document.getElementById("builderTypeField").hidden = Boolean(editTask);
+      document.getElementById("builderGranularityField").hidden = false;
       document.getElementById("builderQuantitativeFields").hidden = false;
       document.getElementById("builderMapType").onchange = () => {
         const stageMode = document.getElementById("builderMapType").value === "stage";
         document.getElementById("builderQuantitativeFields").hidden = stageMode;
+        document.getElementById("builderGranularityField").hidden = stageMode;
         document.getElementById("builderStartDate").required = !stageMode;
         document.getElementById("builderEndDate").required = !stageMode;
         document.getElementById("builderDataFields").hidden = stageMode;
         document.getElementById("builderInitialPlanField").hidden = stageMode;
+        document.getElementById("builderDistributionField").hidden = stageMode;
         document.getElementById("builderPlanHelp").hidden = stageMode;
+        builderPreview.hidden = stageMode;
       };
       const initialStageMode = document.getElementById("builderMapType").value === "stage";
       document.getElementById("builderStartDate").required = !initialStageMode;
@@ -3449,8 +3518,12 @@
       const editPlanTotal = editPlanField
         ? editTask.rows.reduce((sum, row) => sum + (row.values?.[editPlanField.id] === "" || row.values?.[editPlanField.id] == null ? 0 : cleanNumber(row.values[editPlanField.id])), 0)
         : "";
-      document.getElementById("builderInitialPlan").value = editTask?.customSchema?.initialPlan ?? (editPlanField ? editPlanTotal : "");
+      builderPlanInput.value = editTask?.customSchema?.initialPlan ?? (editPlanField ? editPlanTotal : "");
+      builderPlanDistribution.value = editTask?.customSchema?.planDistribution || "even";
+      if (!builderPlanDistribution.value) builderPlanDistribution.value = "even";
+      builderPlanDistribution.disabled = builderPlanInput.value === "";
       document.getElementById("builderInitialPlanField").hidden = false;
+      document.getElementById("builderDistributionField").hidden = false;
       document.getElementById("builderPlanHelp").hidden = false;
       document.getElementById("builderName").value = editTask?.name || "";
       document.getElementById("builderOwner").value = editTask?.owner || "";
@@ -3702,8 +3775,128 @@
       return rows;
     }
 
+    function renderPreviewTable(target, headers, rows, summary) {
+      const previousTable = target.querySelector(".table-wrap");
+      const scrollTop = previousTable?.scrollTop ?? 0;
+      const scrollLeft = previousTable?.scrollLeft ?? 0;
+      target.innerHTML = `
+        <p class="form-help">${escapeHtml(summary)}</p>
+        <div class="table-wrap" tabindex="0" aria-label="Таблица предпросмотра">
+          <table>
+            <thead><tr>${headers.map(header => `<th scope="col">${escapeHtml(header)}</th>`).join("")}</tr></thead>
+            <tbody>${rows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+        </div>`;
+      const tableWrap = target.querySelector(".table-wrap");
+      tableWrap.scrollTop = scrollTop;
+      tableWrap.scrollLeft = scrollLeft;
+    }
+
+    function distributeCustomPlan(total, granularity, periodCount, distribution = "even") {
+      const scale = granularity === "quarter" ? 100 : 1;
+      const scaled = Math.round(total * scale);
+      if (!["front", "growth", "peak", "phased"].includes(distribution)) {
+        const share = Math.floor(scaled / periodCount);
+        const remainder = scaled % periodCount;
+        return Array.from({ length: periodCount }, (_, index) =>
+          (share + (index < remainder ? 1 : 0)) / scale);
+      }
+
+      const weights = Array.from({ length: periodCount }, (_, index) => {
+        if (distribution === "front") return periodCount - index;
+        if (distribution === "peak") {
+          const position = (index + 0.5) / periodCount;
+          return position >= 1 / 3 && position <= 2 / 3 ? 4 : 1;
+        }
+        if (distribution === "phased") return periodCount === 2 ? 1 + 2 * index : 1 + Math.floor(3 * index / periodCount);
+        return index + 1;
+      });
+      const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+      const shares = weights.map((weight, index) => {
+        const weightedTotal = scaled * weight;
+        return { index, units: Math.floor(weightedTotal / totalWeight), remainder: weightedTotal % totalWeight, weight };
+      });
+      const remainingUnits = scaled - shares.reduce((sum, share) => sum + share.units, 0);
+      const byRemainder = [...shares].sort((a, b) => b.remainder - a.remainder || b.weight - a.weight || b.index - a.index);
+      byRemainder.slice(0, remainingUnits).forEach(share => { share.units += 1; });
+      return shares.map(share => share.units / scale);
+    }
+
+    function renderBuilderPreview() {
+      if (!builderPreview.open || builderPreview.hidden) return;
+      const target = document.getElementById("builderPreviewContent");
+      const start = document.getElementById("builderStartDate").value;
+      const end = document.getElementById("builderEndDate").value;
+      const year = Number(start.slice(0, 4));
+      const endYear = Number(end.slice(0, 4));
+      const granularity = document.getElementById("builderGranularity").value;
+      if (!parseISODate(start) || !parseISODate(end) || end < start || endYear - year > 20) {
+        target.textContent = "Укажите корректные даты начала и окончания периода.";
+        return;
+      }
+      const periods = createCustomPeriods(year, granularity, endYear, start, end);
+      if (!periods.length) {
+        target.textContent = "В выбранном диапазоне нет периодов для этого шага.";
+        return;
+      }
+      const fields = [...builderFields.querySelectorAll(".builder-field-row")].map(row => ({
+        name: row.querySelector("[data-field-name]").value.trim(),
+        type: row.querySelector("[data-field-type]").value,
+        role: row.querySelector("[data-field-role]").value
+      }));
+      if (fields.some(field => !field.name)) {
+        target.textContent = "Укажите названия добавленных полей.";
+        return;
+      }
+      const labels = { plan: "План", actual: "Факт", progress: "Прогресс" };
+      const planInput = builderPlanInput;
+      if (!planInput.validity.valid) {
+        target.textContent = "Укажите общий план числом от нуля.";
+        return;
+      }
+      const planFields = fields.filter(field => field.role === "plan");
+      if (cleanNumber(planInput.value) > 0 && (planFields.length !== 1 || planFields[0].type !== "number")) {
+        target.textContent = "Для распределения общего плана назначьте одному числовому полю роль «План».";
+        return;
+      }
+      const plan = planInput.value !== "" && planFields.length === 1 && planFields[0].type === "number"
+        ? distributeCustomPlan(cleanNumber(planInput.value), granularity, periods.length, builderPlanDistribution.value)
+        : [];
+      const total = plan.length ? ` · Общий план: ${formatNumber(plan.reduce((sum, value) => sum + value, 0))}` : "";
+      const previewTask = { customSchema: { granularity } };
+      renderPreviewTable(target, ["Период", ...fields.map(field => labels[field.role] || field.name)], periods.map((period, index) => {
+        const dates = customRowDateRange(previewTask, period);
+        return [
+          dates ? `${period.period}: ${dates}` : period.period,
+          ...fields.map(field => field.role === "plan" && plan.length ? formatNumber(plan[index]) : "—")
+        ];
+      }), `Периодов: ${periods.length}${total}`);
+    }
+
+    function renderStagePreview() {
+      if (!stagePreview.open) return;
+      const target = document.getElementById("stagePreviewContent");
+      const occurrences = flexibleStageOccurrences(roadmapStageDraftItems);
+      if (!occurrences.length) {
+        target.textContent = "Добавьте этап, чтобы увидеть его даты в расписании.";
+        return;
+      }
+      renderPreviewTable(target, ["Этап", "Начало", "Окончание"], occurrences.map(item => [
+        stageOccurrenceLabel(item), formatRuDate(item.start), formatRuDate(item.end)
+      ]), `Этапов с учётом повторов: ${occurrences.length}`);
+    }
+
     function handleBuilderSubmit(event) {
       event.preventDefault();
+      if (document.getElementById("builderMapType").value === "stage") {
+        closeBuilderModalWindow();
+        openRoadmapModal("stage", {
+          name: document.getElementById("builderName").value.trim(),
+          owner: document.getElementById("builderOwner").value.trim(),
+          description: document.getElementById("builderDescription").value.trim()
+        });
+        return;
+      }
       const fieldRows = [...builderFields.querySelectorAll(".builder-field-row")];
       const emptyFieldRow = fieldRows.find(row => !row.querySelector("[data-field-name]").value.trim());
       if (emptyFieldRow) {
@@ -3746,15 +3939,11 @@
         setBuilderFormError("В выбранном диапазоне не найдено ни одного периода для выбранного шага.");
         return;
       }
-      const initialPlanInput = document.getElementById("builderInitialPlan").value.trim();
+      const initialPlanInput = builderPlanInput.value.trim();
       const initialPlanValue = cleanNumber(initialPlanInput);
+      const planDistribution = builderPlanDistribution.value;
       if (initialPlanValue > 0 && !fields.some(field => field.role === "plan")) {
         setBuilderFormError("Чтобы автоматически распределить общий план, назначьте одному числовому полю роль «План».");
-        return;
-      }
-      if (document.getElementById("builderMapType").value === "stage") {
-        closeBuilderModalWindow();
-        openRoadmapModal("stage", { name: document.getElementById("builderName").value.trim(), owner: document.getElementById("builderOwner").value.trim(), year });
         return;
       }
       const name = document.getElementById("builderName").value.trim();
@@ -3770,7 +3959,7 @@
       const removesData = editTask && (
         editTask.customSchema.fields.some(field => !retainedFieldIds.has(field.id)) ||
         (granularity !== editTask.customSchema.granularity && editTask.rows.some(row => Object.values(row.values || {}).some(value => value !== "" && value !== null && value !== undefined))) ||
-        editTask.rows.some(row => !newPeriodLabels.has(row.period) && Object.values(row.values || {}).some(value => value !== "" && value !== null && value !== undefined))
+        editTask.rows.some(row => !newPeriodLabels.has(periodKey(row)) && Object.values(row.values || {}).some(value => value !== "" && value !== null && value !== undefined))
       );
       if (removesData && !confirm("Изменение структуры удалит часть введённых значений. Продолжить?")) return;
       const newPeriods = createCustomPeriods(year, granularity, endYear, startDate, endDate);
@@ -3791,13 +3980,13 @@
       const granularityChanged = editTask && granularity !== editTask.customSchema.granularity;
       const periodsChanged = editTask && (granularity !== editTask.customSchema.granularity || year !== editTask.customSchema.year || endYear !== (editTask.customSchema.endYear || editTask.customSchema.year) || startDate !== (editTask.customSchema.startDate || `${editTask.customSchema.year}-01-01`) || endDate !== (editTask.customSchema.endDate || `${editTask.customSchema.endYear || editTask.customSchema.year}-12-31`));
       const planFieldChanged = planField && planField.id !== previousPlanField?.id;
-      const shouldDistributePlan = Boolean(planField && initialPlanInput !== "" && periodRows.length && (!editTask || initialPlanValue !== cleanNumber(previousPlanTotal) || granularityChanged || planFieldChanged || periodsChanged));
+      const distributionChanged = planDistribution !== (editTask?.customSchema?.planDistribution || "even");
+      const shouldDistributePlan = Boolean(planField && initialPlanInput !== "" && periodRows.length && (!editTask || initialPlanValue !== cleanNumber(previousPlanTotal) || granularityChanged || planFieldChanged || periodsChanged || distributionChanged));
+      let savedPlan = initialPlanInput !== "" ? initialPlanValue : editTask?.customSchema?.initialPlan ?? null;
       if (shouldDistributePlan) {
-        const currencyLikeStep = granularity === "week" ? 1 : 0.01;
-        const scale = currencyLikeStep === 1 ? 1 : 100;
-        const scaled = Math.round(initialPlanValue * scale);
-        const share = Math.floor(scaled / periodRows.length);
-        periodRows.forEach((row, index) => { row.values[planField.id] = (index < scaled % periodRows.length ? share + 1 : share) / scale; });
+        const plan = distributeCustomPlan(initialPlanValue, granularity, periodRows.length, planDistribution);
+        periodRows.forEach((row, index) => { row.values[planField.id] = plan[index]; });
+        if (granularity === "month") savedPlan = Math.round(initialPlanValue);
       }
       const task = {
         ...(editTask || {}),
@@ -3805,7 +3994,7 @@
         type: "custom", name,
         owner: document.getElementById("builderOwner").value.trim(),
         description: document.getElementById("builderDescription").value.trim(),
-        customSchema: { version: 1, granularity, year, endYear, startDate, endDate, initialPlan: initialPlanInput !== "" ? initialPlanValue : editTask?.customSchema?.initialPlan ?? null, fields },
+        customSchema: { version: 1, granularity, year, endYear, startDate, endDate, initialPlan: savedPlan, planDistribution, fields },
         rows: periodRows,
         missing: [], created: true
       };
@@ -3828,33 +4017,57 @@
       render();
     }
 
-    function exportCustomMaps() {
-      if (!state.customMaps.length) {
-        showError("Пока нет универсальных карт для сохранения.");
-        return;
-      }
-      const blob = new Blob([JSON.stringify({ format: "roadmap-dashboard", version: 1, maps: state.customMaps }, null, 2)], { type: "application/json;charset=utf-8" });
+    function downloadJson(data, fileName) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "roadmap-maps.json";
+      anchor.download = fileName;
       anchor.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCustomMaps(task = null) {
+      const maps = isCustomTask(task) ? [task] : state.customMaps;
+      if (!maps.length) {
+        showError("Пока нет универсальных карт для сохранения.");
+        return;
+      }
+      const fileName = isCustomTask(task) ? `${sanitizeSheetName(task.name)}-map.json` : "roadmap-maps.json";
+      downloadJson({ format: "roadmap-dashboard", version: 1, maps }, fileName);
     }
 
     async function importCustomMaps(event) {
       const file = event.target.files[0];
       event.target.value = "";
       if (!file) return;
+      hideError();
       try {
         const parsed = JSON.parse(await file.text());
-        const maps = Array.isArray(parsed) ? parsed : parsed.maps;
-        if (!Array.isArray(maps) || maps.some(map => !map || map.type !== "custom" || !Array.isArray(map.customSchema?.fields) || !Array.isArray(map.rows))) {
+        const maps = Array.isArray(parsed) ? parsed : parsed?.maps;
+        if (!Array.isArray(maps) || !maps.length || maps.some(map => map?.type !== "custom" ||
+          typeof map.id !== "string" || !map.id || typeof map.name !== "string" || !map.name.trim() ||
+          !Array.isArray(map.customSchema?.fields) || !Array.isArray(map.rows))) {
           throw new Error("Файл не содержит корректных универсальных карт.");
         }
-        state.customMaps = maps;
+        const nextMaps = [...state.customMaps];
+        const usedIds = new Set(state.tasks.map(task => task.id));
+        const added = [];
+        for (const map of maps) {
+          const serialized = JSON.stringify(map);
+          if (nextMaps.some(existing => JSON.stringify({ ...existing, id: map.id }) === serialized)) continue;
+          let id = map.id;
+          for (let copy = 2; usedIds.has(id); copy++) id = `${map.id}-${copy}`;
+          const imported = { ...map, id };
+          usedIds.add(id);
+          nextMaps.push(imported);
+          added.push(imported);
+        }
+        if (!added.length || !saveCustomMaps(nextMaps)) return;
+        state.customMaps = nextMaps;
         state.tasks = [...state.tasks.filter(item => !isCustomTask(item)), ...state.customMaps];
-        saveCustomMaps();
+        state.quarter = "all";
+        state.activeTab = added.length === 1 ? added[0].id : "overview";
         updateSidebarMode();
         buildQuarterFilter();
         buildTabs();
@@ -4080,20 +4293,88 @@
       return `<input type="${inputType}" ${step} value="${escapeHtml(value)}" ${common}>`;
     }
 
+    function customPeriodCompletion(row, planField, actualField) {
+      const plan = cleanNumber(row.values?.[planField.id]);
+      const actual = row.values?.[actualField.id];
+      return plan > 0 && actual !== "" && actual != null
+        ? formatPercent(cleanNumber(actual) / plan * 100)
+        : "—";
+    }
+
+    function customPlanBalance(task, field, editedRow = -1, editedValue = "") {
+      const total = task.rows.reduce((sum, row, index) =>
+        sum + cleanNumber(index === editedRow ? editedValue : row.values?.[field.id]), 0);
+      const distributed = Math.round(total * 100);
+      const target = task.customSchema.initialPlan;
+      if (target == null || target === "") return `<span>Сумма плана по карте: ${formatNumber(distributed / 100)}</span>`;
+
+      const expected = Math.round(cleanNumber(target) * 100);
+      const difference = expected - distributed;
+      const state = difference > 0 ? "under" : difference < 0 ? "over" : "balanced";
+      const detail = difference > 0
+        ? `Осталось распределить: ${formatNumber(difference / 100)}`
+        : difference < 0 ? `Превышение: ${formatNumber(-difference / 100)}` : "План сходится";
+      return `<span>Распределено по карте: ${formatNumber(distributed / 100)} из ${formatNumber(expected / 100)}</span><strong class="plan-balance-${state}">${detail}</strong>`;
+    }
+
+    function customChartSeries(rows, field, cumulative) {
+      let total = 0;
+      return rows.map(row => {
+        const value = row.values?.[field.id];
+        if (value === "" || value == null) return null;
+        const number = cleanNumber(value);
+        total += number;
+        return cumulative ? total : number;
+      });
+    }
+
+    function customProgressPace(task, rows, summary, actualField, today = new Date()) {
+      if (!actualField || !(summary.customPlan > 0) || summary.customActual == null) return null;
+      const remaining = summary.customPlan - summary.customActual;
+      if (remaining <= 0.000001) {
+        return { label: remaining < -0.000001 ? `Сверх плана ${formatNumber(-remaining)}` : "План выполнен" };
+      }
+
+      const label = `Осталось ${formatNumber(remaining)}`;
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const periods = rows.map(row => ({ bounds: customRowPeriodBounds(task, row), actual: row.values?.[actualField.id] }));
+      if (periods.some(period => !period.bounds || !Number.isFinite(period.bounds.end.getTime()))) return { label };
+      const available = periods.filter(period => period.bounds.end >= date).length;
+      if (!available) return { label, note: "Срок периода истёк" };
+
+      const unit = { week: "в неделю", month: "в месяц", quarter: "в квартал" }[task.customSchema.granularity] || "за период";
+      const needed = remaining / available;
+      const scale = task.customSchema.granularity === "quarter" ? 100 : 1;
+      const pace = `нужно ≈${formatNumber(Math.ceil(needed * scale - 0.000001) / scale)} ${unit}`;
+      const completed = periods.filter(period => period.bounds.end < date && period.actual !== "" && period.actual != null);
+      if (!completed.length) return { label, pace };
+      const average = completed.reduce((sum, period) => sum + cleanNumber(period.actual), 0) / completed.length;
+      return { label, pace, note: average + 0.000001 >= needed ? "Идём по плану" : "Отстаём" };
+    }
+
+    function customPaceSummary(task, rows, summary, actualField) {
+      const pace = customProgressPace(task, rows, summary, actualField);
+      if (!pace) return "";
+      const amounts = [pace.label, pace.pace].filter(Boolean).join(", ");
+      return `<p class="map-data-summary">
+        <span>Темп по выбранному периоду</span>
+        <span>${escapeHtml(amounts)}${pace.note ? ` · ${escapeHtml(pace.note)}` : ""}</span>
+      </p>`;
+    }
+
     function renderCustomTask(task) {
       const rows = filteredRows(task);
       const summary = summarizeCustomMap(task, rows);
       const status = displayStatus(summary);
       const fields = task.customSchema.fields;
-      const commentFields = fields.filter(field => /коммент/i.test(String(field.name || "")));
-      const commentFieldIds = new Set(commentFields.map(field => field.id));
-      const commentsExpanded = expandedCustomComments.has(task.id);
-      const hasSavedComments = rows.some(row => commentFields.some(field => {
-        const value = row.values?.[field.id];
-        return value !== "" && value !== null && value !== undefined;
-      }));
       const numericFields = customNumericFields(task);
       const planActualFields = fields.filter(field => ["plan", "actual"].includes(field.role) && ["number", "percent"].includes(field.type));
+      const planFieldForTable = planActualFields.find(field => field.role === "plan");
+      const actualFieldForTable = planActualFields.find(field => field.role === "actual");
+      const hasPlanComparison = Boolean(planFieldForTable && actualFieldForTable);
+      const cumulative = hasPlanComparison && cumulativeCustomCharts.has(task.id);
+      const showCompletion = Boolean(planFieldForTable && actualFieldForTable && !fields.some(field => field.role === "progress"));
+      const showCompletionAfter = field => showCompletion && field === actualFieldForTable;
       const otherNumericFields = numericFields.filter(field => !["plan", "actual"].includes(field.role));
       const chartCount = (planActualFields.length ? 1 : 0) + otherNumericFields.length;
       const chartTitleSuffix = task.customSchema.granularity === "week" ? "по неделям" : task.customSchema.granularity === "month" ? "по месяцам" : "по кварталам";
@@ -4104,22 +4385,26 @@
         const periodLabel = periodDate
           ? `<strong>${escapeHtml(row.period)}</strong>: ${escapeHtml(periodDate)}`
           : escapeHtml(row.period);
-        return `<tr><td class="custom-period">${periodLabel}</td>${fields.map(field => `<td data-custom-column="${escapeHtml(field.id)}"${commentFieldIds.has(field.id) && !commentsExpanded ? " hidden" : ""}>${customInput(field, row, index)}</td>`).join("")}</tr>`;
+        return `<tr><td class="custom-period">${periodLabel}</td>${fields.map(field => {
+          const value = `<td>${customInput(field, row, index)}</td>`;
+          const completion = showCompletionAfter(field) ? `<td><span class="completion-value">${customPeriodCompletion(row, planFieldForTable, actualFieldForTable)}</span></td>` : "";
+          return value + completion;
+        }).join("")}</tr>`;
       }).join("");
       pageTitle.textContent = task.name;
       pageSubtitle.textContent = [task.description, activePeriodDescription()].filter(Boolean).join(" · ");
       content.innerHTML = `
-        <div class="custom-map-actions"><button id="editCustomMapButton" class="button" type="button">Изменить структуру</button><button id="deleteCustomMapButton" class="button" type="button">Удалить карту</button></div>
         <div class="grid cards">${metric("Статус", status.label, status.detail, `status-${status.key}`)}${metric("Прогресс", formatPercent(summary.quarterProgress))}${summary.customPlan !== null ? metric("Запланировано", formatNumber(summary.customPlan)) : ""}${summary.customActual !== null ? metric("Фактически достигнуто", formatNumber(summary.customActual)) : ""}</div>
-        ${chartCount ? `<div class="grid charts">${planActualFields.length ? `<section class="panel"><h3>Сравнение плана и факта · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customPlanActualChart"></canvas></div></section>` : ""}${otherNumericFields.map((field, index) => `<section class="panel"><h3>${escapeHtml(field.name)} · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customChart${index}"></canvas></div></section>`).join("")}</div>` : `<section class="panel"><p>Добавьте числовые поля, чтобы строить графики по ним.</p></section>`}
-        <section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px"><h3 style="margin:0">Данные карты</h3>${commentFields.length ? `<button id="toggleCustomCommentsButton" class="button" type="button" aria-expanded="${commentsExpanded}" aria-controls="customDataTable">${commentsExpanded ? "Скрыть комментарии" : "Показать комментарии"}${!commentsExpanded && hasSavedComments ? " · заполнены" : ""}</button>` : ""}</div><div class="custom-data-table-wrap"><table id="customDataTable" class="custom-data-table${commentFields.length && !commentsExpanded ? " comments-collapsed" : ""}"><colgroup><col class="period-column">${fields.map(field => `<col class="${field.role === "plan" ? "plan-value-column" : field.role === "actual" ? "actual-value-column" : ""}" data-custom-column="${escapeHtml(field.id)}"${commentFieldIds.has(field.id) && !commentsExpanded ? " hidden" : ""}>`).join("")}</colgroup><thead><tr><th>Период</th>${fields.map(field => `<th data-custom-column="${escapeHtml(field.id)}"${commentFieldIds.has(field.id) && !commentsExpanded ? " hidden" : ""}>${escapeHtml(field.role === "plan" ? "План" : field.role === "actual" ? "Факт" : field.role === "progress" ? "Прогресс" : field.name)}</th>`).join("")}</tr></thead><tbody>${tableRows}</tbody></table></div></section>`;
+        ${chartCount ? `<div class="grid charts">${planActualFields.length ? `<section class="panel"><div class="plan-chart-heading"><h3>Сравнение плана и факта · ${chartTitleSuffix}</h3>${hasPlanComparison ? `<select id="customChartMode" aria-label="Режим графика"><option value="period">По периодам</option><option value="cumulative"${cumulative ? " selected" : ""}>Накопительно</option></select>` : ""}</div><div class="chart-frame"><canvas id="customPlanActualChart"></canvas></div></section>` : ""}${otherNumericFields.map((field, index) => `<section class="panel"><h3>${escapeHtml(field.name)} · ${chartTitleSuffix}</h3><div class="chart-frame"><canvas id="customChart${index}"></canvas></div></section>`).join("")}</div>` : `<section class="panel"><p>Добавьте числовые поля, чтобы строить графики по ним.</p></section>`}
+        <section class="panel"><div class="map-data-heading"><h3>Данные карты</h3>${planFieldForTable ? `<div id="customPlanBalance" class="map-data-summary" role="status">${customPlanBalance(task, planFieldForTable)}</div>` : ""}${customPaceSummary(task, rows, summary, actualFieldForTable)}</div><div class="custom-data-table-wrap"><table id="customDataTable" class="custom-data-table"><colgroup><col class="period-column">${fields.map(field => `<col class="${field.role === "plan" ? "plan-value-column" : field.role === "actual" ? "actual-value-column" : ""}">${showCompletionAfter(field) ? '<col class="completion-column">' : ""}`).join("")}</colgroup><thead><tr><th>Период</th>${fields.map(field => `<th>${escapeHtml(field.role === "plan" ? "План" : field.role === "actual" ? "Факт" : field.role === "progress" ? "Прогресс" : field.name)}</th>${showCompletionAfter(field) ? "<th scope='col'>Выполнение, %</th>" : ""}`).join("")}</tr></thead><tbody>${tableRows}</tbody></table></div></section>`;
       if (planActualFields.length) {
         const colors = { plan: "#2563eb", actual: "#16a34a" };
+        const chartFields = [...planActualFields].sort((a, b) => Number(a.role === "actual") - Number(b.role === "actual"));
         const splitOverlapPlugin = {
           id: "splitPlanActualOverlap",
           afterDatasetsDraw(chart) {
-            const planIndex = planActualFields.findIndex(field => field.role === "plan");
-            const actualIndex = planActualFields.findIndex(field => field.role === "actual");
+            const planIndex = chartFields.findIndex(field => field.role === "plan");
+            const actualIndex = chartFields.findIndex(field => field.role === "actual");
             if (planIndex < 0 || actualIndex < 0 || !chart.isDatasetVisible(planIndex) || !chart.isDatasetVisible(actualIndex)) return;
             const planData = chart.data.datasets[planIndex]?.data || [];
             const actualData = chart.data.datasets[actualIndex]?.data || [];
@@ -4166,19 +4451,9 @@
             }
           }
         };
-        const planField = planActualFields.find(field => field.role === "plan");
-        const actualField = planActualFields.find(field => field.role === "actual");
-        const valuesForField = field => rows.map(row => {
-          const value = row.values?.[field.id];
-          return value === "" || value === null || value === undefined ? null : cleanNumber(value);
-        });
-        const planValues = planField ? valuesForField(planField) : [];
-        const actualValues = actualField ? valuesForField(actualField) : [];
-        const chartFields = [...planActualFields].sort((left, right) => {
-          const leftOrder = left.role === "plan" ? 0 : 1;
-          const rightOrder = right.role === "plan" ? 0 : 1;
-          return leftOrder - rightOrder;
-        });
+        const valuesForField = field => customChartSeries(rows, field, cumulative);
+        const planValues = planFieldForTable ? valuesForField(planFieldForTable) : [];
+        const actualValues = actualFieldForTable ? valuesForField(actualFieldForTable) : [];
         makeLineChart("customPlanActualChart", {
           labels: customChartLabels,
           datasets: chartFields.map(field => {
@@ -4193,7 +4468,7 @@
               spanGaps: true,
               order: field.role === "actual" ? 0 : 1
             };
-            if (field.role === "plan" && actualField) {
+            if (field.role === "plan" && actualFieldForTable) {
               dataset.segment = {
                 borderColor: context => {
                   if (!context.chart.isDatasetVisible(chartFields.findIndex(item => item.role === "actual"))) return colors.plan;
@@ -4221,7 +4496,26 @@
       });
     }
 
+    content.addEventListener("input", event => {
+      const input = event.target.closest("[data-custom-row][data-custom-field]");
+      const balance = content.querySelector("#customPlanBalance");
+      if (!input || !balance) return;
+      const task = currentCustomMap();
+      const planField = task?.customSchema.fields.find(field => field.role === "plan");
+      if (planField?.id !== input.dataset.customField || input.validity.badInput) return;
+      balance.innerHTML = customPlanBalance(task, planField, Number(input.dataset.customRow), input.value);
+    });
+
     content.addEventListener("change", event => {
+      if (event.target.id === "customChartMode") {
+        const task = currentCustomMap();
+        if (!task) return;
+        if (event.target.value === "cumulative") cumulativeCustomCharts.add(task.id);
+        else cumulativeCustomCharts.delete(task.id);
+        render();
+        document.getElementById("customChartMode")?.focus({ preventScroll: true });
+        return;
+      }
       const input = event.target.closest("[data-custom-row][data-custom-field]");
       if (!input) return;
       const task = state.tasks.find(item => item.id === state.activeTab && isCustomTask(item));
@@ -4252,42 +4546,6 @@
           nextTableWrap.scrollLeft = tableScroll.left;
         }
       });
-    });
-
-    content.addEventListener("click", event => {
-      const task = state.tasks.find(item => item.id === state.activeTab && isCustomTask(item));
-      if (!task) return;
-      const commentsToggle = event.target.closest("#toggleCustomCommentsButton");
-      if (commentsToggle) {
-        const isExpanded = expandedCustomComments.has(task.id);
-        if (isExpanded) expandedCustomComments.delete(task.id);
-        else expandedCustomComments.add(task.id);
-        const showComments = !isExpanded;
-        const commentFieldIds = new Set(task.customSchema.fields.filter(field => /коммент/i.test(String(field.name || ""))).map(field => field.id));
-        content.querySelectorAll("[data-custom-column]").forEach(element => {
-          if (commentFieldIds.has(element.dataset.customColumn)) element.hidden = !showComments;
-        });
-        content.querySelector("#customDataTable")?.classList.toggle("comments-collapsed", !showComments);
-        const hasSavedComments = task.rows.some(row => [...commentFieldIds].some(id => {
-          const value = row.values?.[id];
-          return value !== "" && value !== null && value !== undefined;
-        }));
-        commentsToggle.setAttribute("aria-expanded", String(showComments));
-        commentsToggle.textContent = showComments ? "Скрыть комментарии" : `Показать комментарии${hasSavedComments ? " · заполнены" : ""}`;
-        return;
-      }
-      if (event.target.closest("#editCustomMapButton")) openBuilderModal(task);
-      if (event.target.closest("#deleteCustomMapButton") && confirm(`Удалить карту «${task.name}» и все введённые в неё данные?`)) {
-        state.customMaps = state.customMaps.filter(item => item.id !== task.id);
-        state.tasks = state.tasks.filter(item => item.id !== task.id);
-        saveCustomMaps();
-        state.activeTab = "overview";
-        updateSidebarMode();
-        buildQuarterFilter();
-        buildTabs();
-        updateExportButton();
-        render();
-      }
     });
 
     content.addEventListener("click", event => {
@@ -4451,6 +4709,7 @@
 
     function openRoadmapModal(preferredType = "", initial = {}) {
       roadmapForm.reset();
+      stagePreview.open = false;
       roadmapStageDraftItems = [];
       stageEditingTaskId = "";
       document.getElementById("roadmapYear").value = initial.year || new Date().getFullYear();
@@ -4458,6 +4717,7 @@
       document.getElementById("roadmapEndDate").value = "";
       document.getElementById("roadmapName").value = initial.name || "";
       document.getElementById("roadmapOwner").value = initial.owner || "";
+      document.getElementById("roadmapDescription").value = initial.description || "";
       const templateTypes = [
         { type: "quantitative", label: "Количественная" },
         { type: "stage", label: "Этапная" }
@@ -4469,13 +4729,14 @@
       const matchingTemplate = templates.find(template => template.type === preferredType);
       const activeTask = state.tasks.find(task => task.id === state.activeTab);
       const activeType = preferredType || activeTask?.type || templates[0]?.type || "quantitative";
-      const activeTemplate = matchingTemplate || templates.find(template => template.type === activeType) || templates[0];
+      const activeTemplate = matchingTemplate || templates.find(template => template.type === activeType);
       roadmapTemplateField.hidden = templates.length === 0;
       roadmapTypeField.hidden = templates.length === templateTypes.length;
       roadmapTemplate.innerHTML = templates.map(template => {
         const selected = template.task.name === activeTemplate?.task.name ? " selected" : "";
         return `<option value="${escapeHtml(template.task.name)}" data-type="${template.type}"${selected}>${template.label}</option>`;
       }).join("");
+      if (!activeTemplate) roadmapTemplate.selectedIndex = -1;
       roadmapType.value = preferredType || activeTemplate?.type || activeType;
       renderStageDraftList(roadmapStageDraftList);
       updateRoadmapTypeFields();
@@ -4513,6 +4774,7 @@
     }
 
     function renderStageDraftList(container = roadmapStageDraftList) {
+      if (container === roadmapStageDraftList) renderStagePreview();
       if (!roadmapStageDraftItems.length) {
         container.innerHTML = `<div class="stage-draft-empty">Этапов пока нет. Нажмите «+ Добавить этап».</div>`;
         return;
@@ -4746,7 +5008,7 @@
 
       const formData = new FormData(roadmapForm);
       const selectedTemplate = roadmapTemplateField.hidden ? null : roadmapTemplate.selectedOptions[0];
-      const selectedType = formData.get("type") === "stage" ? "stage" : selectedTemplate?.dataset.type || "quantitative";
+      const selectedType = formData.get("type") === "stage" ? "stage" : "quantitative";
       const draft = {
         name: uniqueSheetName(formData.get("name")),
         owner: String(formData.get("owner") || "").trim(),
@@ -5271,6 +5533,11 @@
         .map((item, index) => ({ ...item, stageNumber: index + 1 }));
     }
 
+    function stageOccurrenceLabel(item) {
+      const repeat = item.stage.frequency === "once" ? "" : ` · повтор ${item.occurrenceIndex}`;
+      return `${item.stageNumber}. ${item.stage.name}${repeat}`;
+    }
+
     function generateFlexibleStageRows(draft, previousRows = []) {
       const occurrences = flexibleStageOccurrences(draft.stageItems || []);
       const prior = new Map(previousRows.map(row => [`${row.flexStage?.id}:${row.flexStage?.occurrenceIndex}`, row]));
@@ -5284,7 +5551,6 @@
         const sourceRow = index + 4;
         const previous = prior.get(`${item.stage.id}:${item.occurrenceIndex}`);
         const stageNumber = item.stageNumber;
-        const occurrenceLabel = item.stage.frequency === "once" ? "" : ` · повтор ${item.occurrenceIndex}`;
         return {
           index: index + 1, sourceRow,
           quarter: `Q${quarterNumber} ${start.getFullYear()}`,
@@ -5293,7 +5559,7 @@
           quarterPlan: 0, yearPlan: 0, quarterProgress: 0, yearProgress: 0,
           done: previous?.done || 0, hasDone: Boolean(previous?.hasDone),
           doneDisplay: previous?.doneDisplay || "", doneText: "",
-          planText: `${stageNumber}. ${item.stage.name}${occurrenceLabel}`,
+          planText: stageOccurrenceLabel(item),
           progressText: "", comment: previous?.comment || "",
           hasNumericQuarterPlan: false, hasNumericYearPlan: false,
           hasNumericQuarterProgress: false, hasNumericYearProgress: false,
@@ -5812,7 +6078,8 @@
 
     function updateSidebarMode() {
       const hasTasks = state.tasks.length > 0;
-      emptySidebarState.hidden = hasTasks;
+      initialBugReportButton.hidden = hasTasks;
+      document.getElementById("workspaceTopbar").hidden = !hasTasks;
       taskNavigation.hidden = !hasTasks;
       statusBox.hidden = !hasTasks;
       sidebarSettings.hidden = false;
@@ -5836,12 +6103,48 @@
       updateTaskPickerStatuses();
     }
 
+    function currentCustomMap() {
+      return state.customMaps.find(map => map.id === state.activeTab);
+    }
+
+    document.getElementById("editCustomMapButton").addEventListener("click", () => {
+      const task = currentCustomMap();
+      if (!task) return;
+      currentMapActions.open = false;
+      openBuilderModal(task);
+    });
+
+    document.getElementById("downloadCustomMapButton").addEventListener("click", () => {
+      const task = currentCustomMap();
+      if (!task) return;
+      currentMapActions.open = false;
+      currentMapActions.querySelector("summary").focus();
+      exportCustomMaps(task);
+    });
+
+    document.getElementById("deleteCustomMapButton").addEventListener("click", () => {
+      const task = currentCustomMap();
+      if (!task || !confirm(`Удалить карту «${task.name}» и все введённые в неё данные?`)) return;
+      const remainingMaps = state.customMaps.filter(item => item.id !== task.id);
+      if (!saveCustomMaps(remainingMaps)) return;
+      state.customMaps = remainingMaps;
+      state.tasks = state.tasks.filter(item => item.id !== task.id);
+      state.activeTab = "overview";
+      currentMapActions.open = false;
+      updateSidebarMode();
+      buildQuarterFilter();
+      buildTabs();
+      updateExportButton();
+      render();
+    });
+
     function toggleSettingsDrawer() {
       if (settingsDrawer.classList.contains("open")) {
         closeSettingsDrawerWindow();
         return;
       }
       closeTaskPicker();
+      currentMapActions.open = false;
       settingsBackdrop.hidden = false;
       settingsDrawer.classList.add("open");
       settingsDrawer.setAttribute("aria-hidden", "false");
@@ -6591,24 +6894,35 @@
         state.activeTab = "overview";
       }
       markActiveTab();
+      currentMapActions.hidden = !currentCustomMap();
+      currentMapActions.open = false;
 
       if (!state.tasks.length) {
         state.activeTab = "overview";
-        pageTitle.textContent = "Дорожных карт пока нет";
-        pageSubtitle.textContent = "Загрузите существующую карту или создайте новую — здесь появятся план, ход выполнения и графики.";
-        statusBox.hidden = true;
         content.innerHTML = `
           <section class="empty-workspace" aria-labelledby="emptyWorkspaceTitle">
-            <h3 id="emptyWorkspaceTitle">Начните с дорожной карты</h3>
-            <p>Пока нет открытых карт. Выберите Excel-файл, соберите план в конструкторе или импортируйте готовую таблицу. Примерные данные не используются.</p>
-            <div class="empty-workspace-actions">
-              <button class="button primary empty-workspace-action" type="button" data-empty-action="excel">Открыть Excel-файл<span>Загрузить книгу с дорожными картами</span></button>
-              <button class="button empty-workspace-action" type="button" data-empty-action="new">Новая дорожная карта<span>Создать количественный или этапный план</span></button>
-              <button class="button empty-workspace-action" type="button" data-empty-action="builder">Конструктор карт<span>Задать собственные поля и периоды</span></button>
-              <button class="button empty-workspace-action" type="button" data-empty-action="import-excel">Импортировать таблицу Excel<span>Преобразовать готовую таблицу в карту</span></button>
-              <button class="button empty-workspace-action" type="button" data-empty-action="import-json">Загрузить файл конструктора<span>Открыть ранее сохранённые универсальные карты</span></button>
-            </div>
+            <h2 id="emptyWorkspaceTitle">Начните с дорожной карты</h2>
+            <section class="empty-workspace-group" aria-labelledby="emptyCreateTitle">
+              <h3 id="emptyCreateTitle">Создать</h3>
+              <div class="empty-workspace-actions">
+                <button class="button primary empty-workspace-action" type="button" data-empty-action="builder">Конструктор карт<small>Создать карту со своими полями и периодами</small></button>
+                <button class="button empty-workspace-action" type="button" data-empty-action="new">Новая дорожная карта<small>Количественный или этапный план для Excel</small></button>
+              </div>
+            </section>
+            <section class="empty-workspace-group" aria-labelledby="emptyImportTitle">
+              <h3 id="emptyImportTitle">Открыть или импортировать</h3>
+              <div class="empty-workspace-actions import-actions">
+                <button class="button empty-workspace-action" type="button" data-empty-action="import-json">Загрузить файл конструктора<small>Открыть сохранённую или полученную от коллеги карту (JSON)</small></button>
+                <div class="empty-workspace-file">
+                  <button class="button empty-workspace-action" type="button" data-empty-action="excel"><span data-empty-file-label>Открыть Excel-файл</span><small data-empty-file-hint>Готовая книга с дорожными картами</small></button>
+                  <button class="upload-file-change empty-workspace-change" type="button" data-empty-action="change-excel" hidden>Сменить файл</button>
+                </div>
+                <button class="button empty-workspace-action" type="button" data-empty-action="import-excel">Импортировать таблицу Excel<small>Выбрать колонки и создать карту из таблицы</small></button>
+              </div>
+            </section>
+            <div id="emptyWorkspaceError" class="error" role="alert" hidden></div>
           </section>`;
+        updateRoadmapFileStatus();
         return;
       }
 
@@ -7660,11 +7974,21 @@
       errorBox.hidden = false;
       errorBox.textContent = message;
       pageSubtitle.textContent = message;
+      const emptyError = content.querySelector("#emptyWorkspaceError");
+      if (emptyError) {
+        emptyError.hidden = false;
+        emptyError.textContent = message;
+      }
     }
 
     function hideError() {
       errorBox.hidden = true;
       errorBox.textContent = "";
+      const emptyError = content.querySelector("#emptyWorkspaceError");
+      if (emptyError) {
+        emptyError.hidden = true;
+        emptyError.textContent = "";
+      }
     }
 
     function escapeHtml(value) {
